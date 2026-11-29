@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
-import { Button, Card, Spinner, Textarea } from '@/components/ui';
+import { Button, Card, Skeleton, Textarea } from '@/components/ui';
 import { ApiError, publicApi } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
 
@@ -165,7 +165,7 @@ export function AssistantChat({ sessionId, portalToken, personaName, onFinished,
   const switchButton = (
     <button
       type="button"
-      className="text-sm font-medium text-slate-500 underline-offset-2 hover:text-slate-700 hover:underline disabled:opacity-50"
+      className="text-sm font-medium text-ink-muted underline-offset-2 hover:text-ink hover:underline disabled:opacity-50"
       disabled={switchMutation.isPending || isSending}
       onClick={() => switchMutation.mutate()}
     >
@@ -173,12 +173,22 @@ export function AssistantChat({ sessionId, portalToken, personaName, onFinished,
     </button>
   );
 
-  if (conversationQuery.isLoading) return <Spinner label="Iniciando a conversa…" />;
+  if (conversationQuery.isLoading) {
+    return (
+      <div className="space-y-3" role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">Iniciando a conversa…</span>
+        <Skeleton className="h-2 w-full" />
+        <Skeleton className="h-20 w-4/5" />
+        <Skeleton className="ml-auto h-14 w-2/3" />
+        <Skeleton className="h-16 w-full" />
+      </div>
+    );
+  }
 
   if (conversationQuery.isError || !conversation) {
     return (
       <Card className="space-y-3">
-        <p className="text-sm text-rose-600">Não foi possível iniciar a conversa agora.</p>
+        <p className="text-sm text-danger-700">Não foi possível iniciar a conversa agora.</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => void conversationQuery.refetch()}>
             Tentar novamente
@@ -190,41 +200,49 @@ export function AssistantChat({ sessionId, portalToken, personaName, onFinished,
   }
 
   // Sessão já está no modo de botões ou concluída: o efeito acima cuida da transição.
-  if (conversation.mode !== 'llm' || conversation.status === 'completed') return <Spinner label="Preparando perguntas…" />;
+  if (conversation.mode !== 'llm' || conversation.status === 'completed') {
+    return (
+      <div className="space-y-3" role="status" aria-live="polite">
+        <span className="sr-only">Preparando perguntas…</span>
+        <Skeleton className="h-16 w-4/5" />
+        <Skeleton className="h-11 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
       <div
-        className="h-2 overflow-hidden rounded-full bg-slate-200"
+        className="h-2 overflow-hidden rounded-full bg-brand-100"
         role="progressbar"
         aria-label="Progresso da conversa"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(conversation.progress * 100)}
       >
-        <div className="h-full bg-brand-600 transition-all" style={{ width: `${Math.round(conversation.progress * 100)}%` }} />
+        <div className="h-full rounded-full bg-brand-700 transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${Math.round(conversation.progress * 100)}%` }} />
       </div>
 
-      <div className="max-h-[55vh] space-y-3 overflow-y-auto rounded-2xl bg-slate-50 p-3" aria-live="polite" aria-label="Conversa">
+      <div className="max-h-[55vh] space-y-3 overflow-y-auto rounded-2xl border border-slate-200/80 bg-canvas p-3" aria-live="polite" aria-label="Conversa">
         {conversation.messages.map((message) =>
           message.role === 'assistant' ? (
             <div
               key={message.id}
-              className="max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm text-slate-800 shadow-sm"
+              className="max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-bl-md bg-brand-700 px-4 py-3 text-sm text-white shadow-sm"
             >
               {message.content}
             </div>
           ) : (
             <div
               key={message.id}
-              className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand-600 px-4 py-3 text-sm text-white"
+              className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md border border-support-400 bg-white px-4 py-3 text-sm text-ink"
             >
               {message.content}
             </div>
           ),
         )}
         {isSending ? (
-          <div className="w-fit rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm italic text-slate-500 shadow-sm" role="status">
+          <div className="w-fit rounded-2xl rounded-bl-md bg-brand-100 px-4 py-3 text-sm italic text-brand-800" role="status">
             {assistantName} está digitando…
           </div>
         ) : null}
@@ -237,7 +255,7 @@ export function AssistantChat({ sessionId, portalToken, personaName, onFinished,
             <button
               key={reply.value}
               type="button"
-              className="rounded-full border border-brand-200 bg-brand-50 px-3 py-2 text-left text-sm font-medium text-brand-800 hover:border-brand-400"
+              className="lift min-h-11 rounded-full border border-brand-200 bg-brand-100 px-3 py-2 text-left text-sm font-medium text-brand-800 hover:border-brand-400"
               onClick={() => send(reply.label)}
             >
               {reply.label}
@@ -248,7 +266,7 @@ export function AssistantChat({ sessionId, portalToken, personaName, onFinished,
 
       {conversation.done ? (
         <Card className="space-y-3">
-          <p className="text-sm text-slate-700">Já tenho o que preciso para personalizar sua visita. Vamos revisar?</p>
+          <p className="text-sm text-ink">Já tenho o que preciso para personalizar sua visita. Vamos revisar?</p>
           <Button className="w-full" onClick={onFinished}>
             Ir para revisão
           </Button>
@@ -277,7 +295,7 @@ export function AssistantChat({ sessionId, portalToken, personaName, onFinished,
           placeholder={conversation.done ? 'Quer acrescentar algo? Escreva aqui.' : 'Escreva sua resposta…'}
         />
         {error ? (
-          <p className="text-sm text-rose-600" role="alert">
+          <p className="text-sm text-danger-700" role="alert">
             {error}
           </p>
         ) : null}

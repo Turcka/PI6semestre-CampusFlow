@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { Link } from 'react-router-dom';
 
-import { Button, Card, Input, Label, PageHeader, Spinner, Textarea } from '@/components/ui';
+import { Button, Card, Input, Label, PageHeader, StackSkeleton, Textarea } from '@/components/ui';
 import { ONBOARDING_LABELS, useAuth } from '@/features/auth/AuthProvider';
 import { v1Api } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
@@ -32,10 +32,10 @@ export function EligibilityChecklist() {
   return (
     <Card className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-slate-900">Aptidão para visitas</h2>
+        <h2 className="text-base font-semibold tracking-tight text-ink">Aptidão para visitas</h2>
         <span
           className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-            onboarding.completed ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
+            onboarding.completed ? 'bg-success-100 text-success-800' : 'bg-warm-100 text-warm-800'
           }`}
         >
           {onboarding.completed ? 'Apto' : 'Pendente'}
@@ -44,18 +44,18 @@ export function EligibilityChecklist() {
       <ul className="space-y-1.5 text-sm">
         {items.map((item) => (
           <li key={item.key} className="flex items-center gap-2">
-            <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${item.ok ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-500'}`} aria-hidden="true">
+            <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${item.ok ? 'bg-success-100 text-success-700' : 'bg-warm-100 text-warm-700'}`} aria-hidden="true">
               {item.ok ? '✓' : '•'}
             </span>
-            <span className={item.ok ? 'text-slate-700' : 'text-slate-900'}>
+            <span className={item.ok ? 'text-ink-muted' : 'text-ink'}>
               {item.key === 'birth_date' ? 'Data de nascimento informada (18+)' : item.key === 'avatar' ? 'Foto de perfil enviada' : 'Questionário de onboarding concluído'}
             </span>
           </li>
         ))}
       </ul>
-      {onboarding.missing.includes('underage') ? <p className="text-sm text-rose-600">{ONBOARDING_LABELS.underage}</p> : null}
+      {onboarding.missing.includes('underage') ? <p className="text-sm text-danger-700">{ONBOARDING_LABELS.underage}</p> : null}
       {onboarding.testExpiresAt ? (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-muted">
           Teste comportamental válido até {formatDateTime(onboarding.testExpiresAt)}.
         </p>
       ) : null}
@@ -109,15 +109,22 @@ export function PromoterProfilePage() {
     },
   });
 
-  if (profileQuery.isLoading) return <Spinner />;
+  if (profileQuery.isLoading) {
+    return (
+      <div className="stagger space-y-4">
+        <PageHeader title="Meu perfil de promotor" description="Foto, dados pessoais e preferências usadas pelo motor de match." />
+        <StackSkeleton rows={3} />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-4">
+    <div className="stagger space-y-4">
       <PageHeader title="Meu perfil de promotor" description="Foto, dados pessoais e preferências usadas pelo motor de match." />
       <EligibilityChecklist />
       <PersonalDataCard requireAdult description="Foto e data de nascimento são obrigatórias para receber visitas." />
       <Card className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">Preferências de atendimento</h2>
+        <h2 className="text-base font-semibold tracking-tight text-ink">Preferências de atendimento</h2>
         <div>
           <Label>Bio</Label>
           <Textarea value={bio} onChange={(e) => setBio(e.target.value)} />
@@ -125,10 +132,10 @@ export function PromoterProfilePage() {
         <div>
           <Label>Máximo de visitas por dia</Label>
           <Input type="number" min={1} max={20} value={maxVisits} onChange={(e) => setMaxVisits(Number(e.target.value))} />
-          <p className="mt-1 text-xs text-slate-500">Padrão da instituição: 1 visita por dia.</p>
+          <p className="mt-1 text-xs text-ink-muted">Padrão da instituição: 1 visita por dia.</p>
         </div>
-        <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" checked={acceptsAutoMatch} onChange={(e) => setAcceptsAutoMatch(e.target.checked)} />
+        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+          <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={acceptsAutoMatch} onChange={(e) => setAcceptsAutoMatch(e.target.checked)} />
           Aceitar match automático
         </label>
         <Button disabled={saveMutation.isPending} onClick={() => saveMutation.mutate()}>
@@ -183,10 +190,17 @@ export function ProfessorProfilePage() {
     },
   });
 
-  if (coursesQuery.isLoading) return <Spinner />;
+  if (coursesQuery.isLoading) {
+    return (
+      <div className="stagger space-y-4">
+        <PageHeader title="Meu perfil de professor" description="Quando e como você pode participar das visitas." />
+        <StackSkeleton rows={2} />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-4">
+    <div className="stagger space-y-4">
       <PageHeader title="Meu perfil de professor" description="Quando e como você pode participar das visitas." />
       <PersonalDataCard />
       <Card className="space-y-3">
@@ -200,34 +214,34 @@ export function ProfessorProfilePage() {
                   key={course.id}
                   type="button"
                   onClick={() => toggleCourse(course.id)}
-                  className={`rounded-full px-3 py-1.5 text-sm font-medium ${
-                    active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'
+                  className={`lift min-h-11 rounded-full px-3 py-1.5 text-sm font-medium ${
+                    active ? 'bg-brand-700 text-white' : 'bg-canvas text-ink ring-1 ring-slate-200'
                   }`}
                 >
                   {course.name}
                 </button>
               );
             })}
-            {!courses.length ? <p className="text-sm text-slate-500">Nenhum curso cadastrado.</p> : null}
+            {!courses.length ? <p className="text-sm text-ink-muted">Nenhum curso cadastrado.</p> : null}
           </div>
         </div>
         <div>
           <Label>Temas (separados por vírgula)</Label>
           <Input value={topics} onChange={(e) => setTopics(e.target.value)} />
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={acceptsVisits} onChange={(e) => setAcceptsVisits(e.target.checked)} />
+        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+          <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={acceptsVisits} onChange={(e) => setAcceptsVisits(e.target.checked)} />
           Aceita visitas
         </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={isSubstitute} onChange={(e) => setIsSubstitute(e.target.checked)} />
+        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+          <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={isSubstitute} onChange={(e) => setIsSubstitute(e.target.checked)} />
           Pode atuar como substituto
         </label>
         <Button disabled={saveMutation.isPending || !courseIds.length} onClick={() => saveMutation.mutate()}>
           Salvar
         </Button>
-        {saveMutation.isSuccess ? <p className="text-sm text-emerald-700">Perfil atualizado.</p> : null}
-        {saveMutation.isError ? <p className="text-sm text-rose-600">{(saveMutation.error as Error).message}</p> : null}
+        {saveMutation.isSuccess ? <p className="text-sm text-success-700">Perfil atualizado.</p> : null}
+        {saveMutation.isError ? <p className="text-sm text-danger-700">{(saveMutation.error as Error).message}</p> : null}
       </Card>
     </div>
   );

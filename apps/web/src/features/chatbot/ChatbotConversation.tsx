@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-import { Button, Card, Spinner, Textarea } from '@/components/ui';
+import { Button, Card, Skeleton, Textarea } from '@/components/ui';
 import { ApiError, publicApi, v1Api } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
 
@@ -123,12 +123,22 @@ export function ChatbotConversation({ sessionId, onFinished, endpoint, finishLab
     }
   }
 
-  if (nextQuery.isLoading) return <Spinner label="Preparando perguntas…" />;
+  if (nextQuery.isLoading) {
+    return (
+      <div className="space-y-3" role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">Preparando perguntas…</span>
+        <Skeleton className="h-2 w-full" />
+        <Skeleton className="h-16 w-4/5" />
+        <Skeleton className="ml-auto h-12 w-2/3" />
+        <Skeleton className="h-28 w-full" />
+      </div>
+    );
+  }
 
   if (nextQuery.isError) {
     return (
       <Card className="space-y-2">
-        <p className="text-sm text-rose-600">
+        <p className="text-sm text-danger-700">
           {nextQuery.error instanceof ApiError ? nextQuery.error.message : 'Não foi possível carregar as perguntas.'}
         </p>
         <Button variant="secondary" onClick={() => void nextQuery.refetch()}>
@@ -141,7 +151,7 @@ export function ChatbotConversation({ sessionId, onFinished, endpoint, finishLab
   if (!question) {
     return (
       <Card className="space-y-4">
-        <p className="text-sm text-slate-600">Questionário concluído. Vamos revisar suas respostas.</p>
+        <p className="text-sm text-ink-muted">Questionário concluído. Vamos revisar suas respostas.</p>
         <Button onClick={onFinished}>{finishLabel}</Button>
       </Card>
     );
@@ -149,23 +159,23 @@ export function ChatbotConversation({ sessionId, onFinished, endpoint, finishLab
 
   return (
     <div className="space-y-4">
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200">
-        <div className="h-full bg-brand-600 transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
+      <div className="h-2 overflow-hidden rounded-full bg-brand-100">
+        <div className="h-full rounded-full bg-brand-700 transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>
 
       <div className="space-y-3" aria-live="polite">
         {history.slice(-4).map((item, index) => (
           <div key={`${item.prompt}-${index}`} className="space-y-2">
-            <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm text-slate-800 shadow-sm">
+            <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-brand-700 px-4 py-3 text-sm text-white shadow-sm">
               {item.prompt}
             </div>
-            <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-4 py-3 text-sm text-white">
+            <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md border border-support-400 bg-white px-4 py-3 text-sm text-ink">
               {item.answer}
             </div>
           </div>
         ))}
 
-        <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm font-medium text-slate-900 shadow-sm">
+        <div className="max-w-[90%] rounded-2xl rounded-bl-md bg-brand-700 px-4 py-3 text-sm font-medium text-white shadow-sm">
           {question.prompt}
         </div>
       </div>
@@ -179,8 +189,8 @@ export function ChatbotConversation({ sessionId, onFinished, endpoint, finishLab
                 <button
                   key={String(option.value)}
                   type="button"
-                  className={`rounded-xl border px-3 py-3 text-left text-sm ${
-                    active ? 'border-brand-600 bg-brand-50 text-brand-900' : 'border-slate-200 bg-white text-slate-700'
+                  className={`lift min-h-11 rounded-xl border px-3 py-3 text-left text-sm ${
+                    active ? 'border-brand-700 bg-brand-100 text-brand-900' : 'border-slate-200 bg-white text-ink'
                   }`}
                   onClick={() => {
                     if (question.kind === 'single_choice') setSelected([option.value]);
@@ -204,8 +214,8 @@ export function ChatbotConversation({ sessionId, onFinished, endpoint, finishLab
               <button
                 key={n}
                 type="button"
-                className={`h-12 flex-1 rounded-xl border text-sm font-semibold ${
-                  selected[0] === n ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 bg-white'
+                className={`lift h-12 min-h-11 flex-1 rounded-xl border text-sm font-semibold ${
+                  selected[0] === n ? 'border-brand-700 bg-brand-100 text-brand-900' : 'border-slate-200 bg-white text-ink'
                 }`}
                 onClick={() => setSelected([n])}
               >
@@ -219,7 +229,7 @@ export function ChatbotConversation({ sessionId, onFinished, endpoint, finishLab
           <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Digite sua resposta" />
         ) : null}
 
-        {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+        {error ? <p className="text-sm text-danger-700">{error}</p> : null}
         <Button className="w-full" onClick={() => void submitCurrent()} disabled={answerMutation.isPending}>
           {answerMutation.isPending ? 'Enviando…' : nextQuery.data?.isLast ? 'Finalizar perguntas' : 'Próxima'}
         </Button>

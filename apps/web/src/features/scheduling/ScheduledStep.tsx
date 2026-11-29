@@ -26,9 +26,9 @@ export function ScheduledStep({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900">Visita solicitada!</h2>
-        <p className="mt-1 text-sm text-slate-600">
+      <div className="rounded-2xl border border-success-200 bg-success-50 px-4 py-4">
+        <h2 className="text-2xl font-bold tracking-tight text-success-800">Visita solicitada!</h2>
+        <p className="mt-1 text-sm text-success-800">
           Agora um promotor precisa aceitar o convite. Você receberá um e-mail quando a visita for confirmada.
         </p>
       </div>
@@ -36,17 +36,17 @@ export function ScheduledStep({
       <Card className="space-y-3">
         <Badge status={status} />
         {range ? (
-          <p className="text-lg font-semibold text-slate-900">{formatDateTime(range.start)}</p>
+          <p className="text-lg font-semibold tracking-tight text-ink">{formatDateTime(range.start)}</p>
         ) : (
-          <p className="text-sm text-slate-600">Horário registrado.</p>
+          <p className="text-sm text-ink-muted">Horário registrado.</p>
         )}
-        {promoterName ? <p className="text-sm text-slate-700">Promotor: {promoterName}</p> : null}
+        {promoterName ? <p className="text-sm text-ink">Promotor: {promoterName}</p> : null}
         {professorName ? (
-          <p className="text-sm text-slate-700">Professor: {professorName}</p>
+          <p className="text-sm text-ink">Professor: {professorName}</p>
         ) : professorRequested ? (
-          <p className="text-sm text-slate-600">Um professor também foi solicitado para esta visita.</p>
+          <p className="text-sm text-ink-muted">Um professor também foi solicitado para esta visita.</p>
         ) : null}
-        <p className="text-xs text-slate-500">Código da visita: {visitId}</p>
+        <p className="text-xs text-ink-muted">Código da visita: {visitId}</p>
       </Card>
 
       <div className="flex flex-col gap-2">

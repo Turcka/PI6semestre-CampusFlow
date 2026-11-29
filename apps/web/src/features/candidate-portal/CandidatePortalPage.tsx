@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
-import { Badge, Button, Card, EmptyState, FieldError, Input, Label, Spinner } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, FieldError, Input, Label, Skeleton, StackSkeleton } from '@/components/ui';
 import { ApiError, publicApi } from '@/lib/api';
 import { saveCandidateSession, setPortalToken } from '@/lib/candidate-token';
 import { formatDateTime, parseTstzrange } from '@/lib/format';
@@ -120,9 +120,9 @@ export function CandidatePortalPage() {
 
   if (!token) {
     return (
-      <Card className="space-y-4">
-        <h1 className="text-xl font-bold text-slate-900">Minha visita</h1>
-        <p className="text-sm text-slate-600">
+      <Card className="mx-auto w-full max-w-xl space-y-4">
+        <h1 className="text-xl font-bold tracking-tight text-ink">Minha visita</h1>
+        <p className="text-sm text-ink-muted">
           {allowEmailLookup
             ? 'Informe o e-mail usado no cadastro para acompanhar a visita (modo teste).'
             : 'Cole o token recebido por e-mail ou continue uma sessão recente.'}
@@ -151,12 +151,12 @@ export function CandidatePortalPage() {
               {lookupMutation.isPending ? 'Buscando…' : 'Acessar com e-mail'}
             </Button>
             <FieldError>{accessError}</FieldError>
-            <p className="text-xs text-slate-500">Disponível apenas em ambiente de desenvolvimento/teste.</p>
+            <p className="text-xs text-ink-muted">Disponível apenas em ambiente de desenvolvimento/teste.</p>
           </div>
         ) : null}
 
-        <details className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-          <summary className="cursor-pointer text-sm font-medium text-slate-700">Acesso com portal token</summary>
+        <details className="rounded-xl border border-slate-200 bg-canvas px-3 py-2">
+          <summary className="cursor-pointer text-sm font-medium text-ink">Acesso com portal token</summary>
           <div className="mt-3 space-y-3">
             <div>
               <Label htmlFor="token">Portal token</Label>
@@ -181,7 +181,14 @@ export function CandidatePortalPage() {
     );
   }
 
-  if (meQuery.isLoading || visitsQuery.isLoading) return <Spinner />;
+  if (meQuery.isLoading || visitsQuery.isLoading) {
+    return (
+      <div className="mx-auto w-full max-w-xl space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <StackSkeleton rows={2} />
+      </div>
+    );
+  }
 
   if (meQuery.isError || !meQuery.data) {
     return (
@@ -206,27 +213,28 @@ export function CandidatePortalPage() {
   const me = meQuery.data;
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-xl space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Olá, {me.full_name.split(' ')[0]}</h1>
-        <p className="text-sm text-slate-600">Acompanhe o status da sua visita e gerencie o horário.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Olá, {me.full_name.split(' ')[0]}</h1>
+        <p className="text-sm text-ink-muted">Acompanhe o status da sua visita e gerencie o horário.</p>
       </div>
 
+      <div className="stagger space-y-5">
       <Card className="space-y-3">
-        <h2 className="font-semibold text-slate-900">Seu perfil</h2>
-        <p className="text-sm text-slate-600">{me.email}</p>
+        <h2 className="font-semibold tracking-tight text-ink">Seu perfil</h2>
+        <p className="text-sm text-ink-muted">{me.email}</p>
         {me.preferred_focus ? <Badge status="confirmada">Foco: {me.preferred_focus}</Badge> : null}
-        {me.profile_summary ? <p className="text-sm text-slate-700">{me.profile_summary}</p> : null}
+        {me.profile_summary ? <p className="text-sm text-ink">{me.profile_summary}</p> : null}
       </Card>
 
       {latest ? (
         <Card className="space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-slate-900">Visita atual</h2>
+            <h2 className="font-semibold tracking-tight text-ink">Visita atual</h2>
             <Badge status={latest.status} />
           </div>
-          {range ? <p className="text-lg font-semibold">{formatDateTime(range.start)}</p> : null}
-          <p className="text-sm text-slate-600">
+          {range ? <p className="text-lg font-semibold tracking-tight text-ink">{formatDateTime(range.start)}</p> : null}
+          <p className="text-sm text-ink-muted">
             Status: {latest.status.replaceAll('_', ' ')}. Você será avisado por e-mail a cada mudança importante.
           </p>
           {!['cancelada', 'realizada', 'ausente'].includes(latest.status) ? (
@@ -241,7 +249,7 @@ export function CandidatePortalPage() {
             </Button>
           ) : null}
           {cancelMutation.isError ? (
-            <p className="text-sm text-rose-600">{(cancelMutation.error as Error).message}</p>
+            <p className="text-sm text-danger-700">{(cancelMutation.error as Error).message}</p>
           ) : null}
         </Card>
       ) : (
@@ -272,19 +280,20 @@ export function CandidatePortalPage() {
       )}
 
       <Card>
-        <h2 className="mb-3 font-semibold text-slate-900">Histórico</h2>
+        <h2 className="mb-3 font-semibold tracking-tight text-ink">Histórico</h2>
         <ul className="space-y-2">
           {(visitsQuery.data ?? []).map((visit) => {
             const visitRange = parseTstzrange(visit.period);
             return (
-              <li key={visit.id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-2 text-sm last:border-0">
+              <li key={visit.id} className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-100 py-2 text-sm last:border-0">
                 <span>{visitRange ? formatDateTime(visitRange.start) : visit.id}</span>
                 <Badge status={visit.status} />
               </li>
             );
           })}
         </ul>
-      </Card>
+        </Card>
+      </div>
     </div>
   );
 }

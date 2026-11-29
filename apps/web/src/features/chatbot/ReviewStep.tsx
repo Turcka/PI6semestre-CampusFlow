@@ -2,7 +2,7 @@ import { MATRICULATION_PRIORITY_LABELS, type AiInsights } from '@campusflow/shar
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { Badge, Button, Card, Spinner } from '@/components/ui';
+import { Badge, Button, Card, Skeleton } from '@/components/ui';
 import { publicApi } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
 
@@ -89,20 +89,20 @@ export function ReviewStep({ sessionId, portalToken, onCompleted }: Props) {
     return (
       <div className="space-y-5">
         <div>
-          <h2 className="text-xl font-bold text-slate-900">Perfil pronto</h2>
-          <p className="mt-1 text-sm text-slate-600">Foi isso que entendemos da nossa conversa.</p>
+          <h2 className="text-xl font-bold tracking-tight text-ink">Perfil pronto</h2>
+          <p className="mt-1 text-sm text-ink-muted">Foi isso que entendemos da nossa conversa.</p>
         </div>
 
         {completed.summary ? (
           <Card>
-            <p className="text-sm leading-relaxed text-slate-800">{completed.summary}</p>
+            <p className="text-sm leading-relaxed text-ink">{completed.summary}</p>
           </Card>
         ) : null}
 
         {doubts.length ? (
           <Card className="space-y-2">
-            <h3 className="font-semibold text-slate-900">Vamos esclarecer na visita</h3>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+            <h3 className="font-semibold tracking-tight text-ink">Vamos esclarecer na visita</h3>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
               {doubts.map((doubt) => (
                 <li key={doubt}>{doubt}</li>
               ))}
@@ -117,8 +117,17 @@ export function ReviewStep({ sessionId, portalToken, onCompleted }: Props) {
     );
   }
 
-  if (reviewQuery.isLoading) return <Spinner label="Montando revisão…" />;
-  if (!reviewQuery.data) return <p className="text-rose-600">Não foi possível carregar a revisão.</p>;
+  if (reviewQuery.isLoading) {
+    return (
+      <div className="space-y-3" role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">Montando revisão…</span>
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    );
+  }
+  if (!reviewQuery.data) return <p className="text-sm text-danger-700">Não foi possível carregar a revisão.</p>;
 
   const { answers, preview } = reviewQuery.data;
   const prioritiesAnswer = answers.find((answer) => answer.chatbot_questions?.key === PRIORITIES_KEY);
@@ -127,13 +136,13 @@ export function ReviewStep({ sessionId, portalToken, onCompleted }: Props) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-slate-900">Revise suas respostas</h2>
-        <p className="mt-1 text-sm text-slate-600">Confira antes de gerar o perfil e escolher o horário.</p>
+        <h2 className="text-xl font-bold tracking-tight text-ink">Revise suas respostas</h2>
+        <p className="mt-1 text-sm text-ink-muted">Confira antes de gerar o perfil e escolher o horário.</p>
       </div>
 
       {priorities.length ? (
         <Card className="space-y-3">
-          <h3 className="font-semibold text-slate-900">Suas prioridades</h3>
+          <h3 className="font-semibold tracking-tight text-ink">Suas prioridades</h3>
           <ol className="flex flex-wrap gap-2">
             {priorities.map((priority, index) => (
               <li key={String(priority)} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800">
@@ -147,16 +156,16 @@ export function ReviewStep({ sessionId, portalToken, onCompleted }: Props) {
       <Card className="space-y-3">
         {answers.map((answer) => (
           <div key={answer.question_id} className="border-b border-slate-100 pb-3 last:border-0 last:pb-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
               {answer.chatbot_questions?.prompt ?? 'Pergunta'}
             </p>
-            <p className="mt-1 text-sm text-slate-800">{formatAnswer(answer.value, answer.chatbot_questions?.options)}</p>
+            <p className="mt-1 text-sm text-ink">{formatAnswer(answer.value, answer.chatbot_questions?.options)}</p>
           </div>
         ))}
       </Card>
 
       <Card className="space-y-3">
-        <h3 className="font-semibold text-slate-900">Prévia do perfil</h3>
+        <h3 className="font-semibold tracking-tight text-ink">Prévia do perfil</h3>
         {preview.focus ? <Badge status="confirmada">Foco: {preview.focus}</Badge> : null}
         <div className="flex flex-wrap gap-2">
           {preview.interests.map((interest) => (
@@ -165,14 +174,14 @@ export function ReviewStep({ sessionId, portalToken, onCompleted }: Props) {
             </span>
           ))}
         </div>
-        <p className="text-sm text-slate-600">{preview.summary || 'Resumo será gerado ao concluir.'}</p>
+        <p className="text-sm text-ink-muted">{preview.summary || 'Resumo será gerado ao concluir.'}</p>
       </Card>
 
       <Button className="w-full" disabled={completeMutation.isPending} onClick={() => completeMutation.mutate()}>
         {completeMutation.isPending ? 'Gerando perfil…' : 'Confirmar e escolher horário'}
       </Button>
       {completeMutation.isError ? (
-        <p className="text-sm text-rose-600">{(completeMutation.error as Error).message}</p>
+        <p className="text-sm text-danger-700">{(completeMutation.error as Error).message}</p>
       ) : null}
     </div>
   );

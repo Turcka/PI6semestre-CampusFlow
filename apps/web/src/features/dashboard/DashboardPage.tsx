@@ -4,7 +4,7 @@ import { ptBR } from 'date-fns/locale';
 import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-import { Card, EmptyState, PageHeader, Select, Spinner } from '@/components/ui';
+import { Card, EmptyState, PageHeader, Select, Skeleton } from '@/components/ui';
 import { ApiError, v1Api } from '@/lib/api';
 import { formatPercent } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
@@ -41,6 +41,23 @@ type PrioritiesPayload = {
   items: Array<{ key: string; label: string; mentions: number; top1: number; avgRank: number }>;
 };
 
+const KPI_TONE: Record<string, string> = {
+  Agendadas: 'text-brand-700',
+  Confirmadas: 'text-success-700',
+  Realizadas: 'text-success-700',
+  Ausentes: 'text-alert-700',
+  Canceladas: 'text-danger-700',
+  Reagendadas: 'text-insight-700',
+  'Aguardando promotor': 'text-warm-700',
+  'Aguardando professor': 'text-alert-700',
+};
+
+const RATE_TONE: Record<string, string> = {
+  Comparecimento: 'bg-success-600',
+  Cancelamento: 'bg-danger-600',
+  Reagendamento: 'bg-insight-600',
+};
+
 /**
  * "O que pesa na matrícula": prioridades citadas pelos visitantes na conversa com o assistente virtual.
  * Fica oculto enquanto não há nenhuma conversa concluída (e nenhum filtro de curso aplicado).
@@ -61,8 +78,8 @@ function PrioritiesCard({ courses }: { courses: Course[] }) {
     <Card>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="font-semibold text-slate-900">O que pesa na matrícula</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="font-semibold tracking-tight text-ink">O que pesa na matrícula</h2>
+          <p className="text-sm text-ink-muted">
             Prioridades citadas na conversa com o assistente virtual
             {respondents ? ` · ${respondents} ${respondents === 1 ? 'visitante' : 'visitantes'}` : ''}.
           </p>
@@ -83,22 +100,22 @@ function PrioritiesCard({ courses }: { courses: Course[] }) {
       </div>
 
       {prioritiesQuery.isLoading ? (
-        <Spinner />
+        <Skeleton className="h-48 w-full" />
       ) : prioritiesQuery.isError ? (
-        <p className="text-sm text-rose-600">{messageOf(prioritiesQuery.error)}</p>
+        <p className="text-sm text-danger-700">{messageOf(prioritiesQuery.error)}</p>
       ) : !items.length ? (
-        <p className="text-sm text-slate-500">Nenhuma prioridade registrada para este curso.</p>
+        <p className="text-sm text-ink-muted">Nenhuma prioridade registrada para este curso.</p>
       ) : (
-        <div style={{ height: Math.max(180, items.length * 52) }}>
+        <div className="text-ink-muted" style={{ height: Math.max(180, items.length * 52) }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={items} layout="vertical" margin={{ left: 8, right: 16 }}>
-              <CartesianGrid stroke="#e2e8f0" horizontal={false} />
-              <XAxis type="number" allowDecimals={false} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis type="category" dataKey="label" width={210} tick={{ fill: '#334155', fontSize: 12 }} axisLine={false} tickLine={false} />
+              <CartesianGrid className="text-slate-200" stroke="currentColor" horizontal={false} />
+              <XAxis type="number" allowDecimals={false} tick={{ fill: 'currentColor', fontSize: 12 }} axisLine={false} tickLine={false} />
+              <YAxis className="text-ink" type="category" dataKey="label" width={210} tick={{ fill: 'currentColor', fontSize: 12 }} axisLine={false} tickLine={false} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="mentions" name="Citaram" fill="#93c5fd" radius={[0, 6, 6, 0]} />
-              <Bar dataKey="top1" name="1ª prioridade" fill="#2563eb" radius={[0, 6, 6, 0]} />
+              <Bar dataKey="mentions" name="Citaram" fill="currentColor" className="text-support-600" radius={[0, 6, 6, 0]} />
+              <Bar dataKey="top1" name="1ª prioridade" fill="currentColor" className="text-insight-600" radius={[0, 6, 6, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -223,8 +240,6 @@ export function DashboardPage() {
     return counts;
   }, [visitsQuery.data]);
 
-  if (overviewQuery.isLoading && visitsQuery.isLoading) return <Spinner />;
-
   const cards = [
     { label: 'Agendadas', value: totals.agendadas, hint: 'Visitas no período, exceto canceladas' },
     { label: 'Confirmadas', value: totals.confirmadas, hint: 'Equipe definida' },
@@ -248,66 +263,79 @@ export function DashboardPage() {
     <div className="space-y-6">
       <PageHeader title="Dashboard" description={`Indicadores de ${range.label}.`} />
 
-      {overviewQuery.isError ? <p className="text-sm text-rose-600">{messageOf(overviewQuery.error)}</p> : null}
-      {visitsQuery.isError ? <p className="text-sm text-rose-600">{messageOf(visitsQuery.error)}</p> : null}
+      {overviewQuery.isLoading && visitsQuery.isLoading ? (
+        <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="status" aria-live="polite" aria-busy="true">
+          <span className="sr-only">Carregando…</span>
+          {Array.from({ length: 8 }, (_, index) => (
+            <Skeleton key={index} className="h-28" />
+          ))}
+        </div>
+      ) : (
+        <>
+          {overviewQuery.isError ? <p className="text-sm text-danger-700">{messageOf(overviewQuery.error)}</p> : null}
+          {visitsQuery.isError ? <p className="text-sm text-danger-700">{messageOf(visitsQuery.error)}</p> : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((card) => (
-          <Card key={card.label} className="space-y-1">
-            <p className="text-sm text-slate-500">{card.label}</p>
-            <p className="text-3xl font-bold text-slate-900">{card.value}</p>
-            <p className="text-xs text-slate-400">{card.hint}</p>
-          </Card>
-        ))}
-      </div>
+          <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {cards.map((card) => (
+              <Card key={card.label} className="space-y-1">
+                <p className="text-sm text-ink-muted">{card.label}</p>
+                <p className={`text-4xl font-bold tabular-nums tracking-tight ${KPI_TONE[card.label] ?? 'text-ink'}`}>{card.value}</p>
+                <p className="text-xs text-ink-muted">{card.hint}</p>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
 
       {!hasData && !overviewQuery.isLoading ? (
         <EmptyState title="Sem visitas no período" description="Quando houver agendamentos, os indicadores aparecem aqui." />
-      ) : (
+      ) : overviewQuery.isLoading ? null : (
         <div className="grid gap-4 xl:grid-cols-3">
           <Card className="xl:col-span-2">
-            <h2 className="font-semibold text-slate-900">Visitas por dia</h2>
-            <p className="mb-4 text-sm text-slate-500">Agendadas, confirmadas e realizadas.</p>
+            <h2 className="font-semibold tracking-tight text-ink">Visitas por dia</h2>
+            <p className="mb-4 text-sm text-ink-muted">Agendadas, confirmadas e realizadas.</p>
             {byDay.length ? (
-              <div className="h-72">
+              <div className="h-72 text-ink-muted">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={byDay}>
-                    <CartesianGrid stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
+                    <CartesianGrid className="text-slate-200" stroke="currentColor" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fill: 'currentColor', fontSize: 12 }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fill: 'currentColor', fontSize: 12 }} axisLine={false} tickLine={false} />
                     <Tooltip />
-                    <Bar dataKey="agendadas" name="Agendadas" fill="#93c5fd" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="confirmadas" name="Confirmadas" fill="#2563eb" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="realizadas" name="Realizadas" fill="#16a34a" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="agendadas" name="Agendadas" fill="currentColor" className="text-brand-300" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="confirmadas" name="Confirmadas" fill="currentColor" className="text-success-600" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="realizadas" name="Realizadas" fill="currentColor" className="text-success-700" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p className="text-sm text-slate-500">Nenhum dia com visita neste intervalo.</p>
+              <p className="text-sm text-ink-muted">Nenhum dia com visita neste intervalo.</p>
             )}
           </Card>
 
           <Card className="space-y-5">
             <div>
-              <h2 className="font-semibold text-slate-900">Taxas</h2>
-              <p className="text-sm text-slate-500">Calculadas sobre o período.</p>
+              <h2 className="font-semibold tracking-tight text-ink">Taxas</h2>
+              <p className="text-sm text-ink-muted">Calculadas sobre o período.</p>
             </div>
             {rates.map((rate) => (
               <div key={rate.label} className="space-y-1">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600">{rate.label}</span>
-                  <span className="font-semibold text-slate-900">{formatPercent(rate.value)}</span>
+                  <span className="text-ink-muted">{rate.label}</span>
+                  <span className="font-semibold tabular-nums text-ink">{formatPercent(rate.value)}</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-brand-600"
+                    className={`h-full rounded-full ${RATE_TONE[rate.label] ?? 'bg-brand-700'}`}
                     style={{ width: `${Math.round((rate.value ?? 0) * 100)}%` }}
                   />
                 </div>
               </div>
             ))}
-            <div className="border-t border-slate-100 pt-4 text-sm text-slate-600">
-              <p>Em atendimento agora: {queue.em_atendimento ?? 0}</p>
+            <div className="border-t border-slate-100 pt-4 text-sm text-ink-muted">
+              <p>
+                Em atendimento agora: <span className="font-semibold text-support-700">{queue.em_atendimento ?? 0}</span>
+              </p>
               <p>Total listado na operação: {visitsQuery.data?.total ?? 0}</p>
             </div>
           </Card>
@@ -318,24 +346,24 @@ export function DashboardPage() {
 
       {byCourse.length ? (
         <Card>
-          <h2 className="mb-4 font-semibold text-slate-900">Por curso</h2>
+          <h2 className="mb-4 font-semibold tracking-tight text-ink">Por curso</h2>
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="text-xs uppercase text-slate-500">
+              <thead className="text-xs uppercase tracking-wide text-ink-muted">
                 <tr>
-                  <th className="py-2 pr-4">Curso</th>
-                  <th className="py-2 pr-4">Agendadas</th>
-                  <th className="py-2 pr-4">Confirmadas</th>
-                  <th className="py-2">Realizadas</th>
+                  <th className="py-2 pr-4 font-medium">Curso</th>
+                  <th className="py-2 pr-4 font-medium">Agendadas</th>
+                  <th className="py-2 pr-4 font-medium">Confirmadas</th>
+                  <th className="py-2 font-medium">Realizadas</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="stagger">
                 {byCourse.map((row) => (
                   <tr key={row.id} className="border-t border-slate-100">
-                    <td className="py-3 pr-4 font-medium text-slate-900">{row.name}</td>
-                    <td className="py-3 pr-4">{row.agendadas}</td>
-                    <td className="py-3 pr-4">{row.confirmadas}</td>
-                    <td className="py-3">{row.realizadas}</td>
+                    <td className="py-3.5 pr-4 font-medium text-ink">{row.name}</td>
+                    <td className="py-3.5 pr-4 tabular-nums text-brand-800">{row.agendadas}</td>
+                    <td className="py-3.5 pr-4 tabular-nums text-success-800">{row.confirmadas}</td>
+                    <td className="py-3.5 tabular-nums text-success-800">{row.realizadas}</td>
                   </tr>
                 ))}
               </tbody>
@@ -346,26 +374,26 @@ export function DashboardPage() {
 
       {byPromoter.length ? (
         <Card>
-          <h2 className="mb-4 font-semibold text-slate-900">Por promotor</h2>
+          <h2 className="mb-4 font-semibold tracking-tight text-ink">Por promotor</h2>
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="text-xs uppercase text-slate-500">
+              <thead className="text-xs uppercase tracking-wide text-ink-muted">
                 <tr>
-                  <th className="py-2 pr-4">Promotor</th>
-                  <th className="py-2 pr-4">Agendadas</th>
-                  <th className="py-2 pr-4">Confirmadas</th>
-                  <th className="py-2 pr-4">Realizadas</th>
-                  <th className="py-2">Ausentes</th>
+                  <th className="py-2 pr-4 font-medium">Promotor</th>
+                  <th className="py-2 pr-4 font-medium">Agendadas</th>
+                  <th className="py-2 pr-4 font-medium">Confirmadas</th>
+                  <th className="py-2 pr-4 font-medium">Realizadas</th>
+                  <th className="py-2 font-medium">Ausentes</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="stagger">
                 {byPromoter.map((row) => (
                   <tr key={row.id} className="border-t border-slate-100">
-                    <td className="py-3 pr-4 font-medium text-slate-900">{row.name}</td>
-                    <td className="py-3 pr-4">{row.agendadas}</td>
-                    <td className="py-3 pr-4">{row.confirmadas}</td>
-                    <td className="py-3 pr-4">{row.realizadas}</td>
-                    <td className="py-3">{row.ausentes}</td>
+                    <td className="py-3.5 pr-4 font-medium text-ink">{row.name}</td>
+                    <td className="py-3.5 pr-4 tabular-nums">{row.agendadas}</td>
+                    <td className="py-3.5 pr-4 tabular-nums">{row.confirmadas}</td>
+                    <td className="py-3.5 pr-4 tabular-nums">{row.realizadas}</td>
+                    <td className="py-3.5 tabular-nums text-alert-800">{row.ausentes}</td>
                   </tr>
                 ))}
               </tbody>

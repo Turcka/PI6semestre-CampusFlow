@@ -56,7 +56,6 @@ publicSchedulingRouter.get(
   validate({ query: publicWindowsQuerySchema }),
   schedulingController.listPublicWindows,
 );
-
 publicSchedulingRouter.post(
   '/visits',
   validate({ body: publicScheduleVisitSchema }),
@@ -80,3 +79,4 @@ publicSchedulingRouter.post(
   validate({ params: visitIdParamsSchema, body: rescheduleVisitSchema }),
   schedulingController.reschedulePublicVisit,
 );
+

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
-import { Badge, Button, Card, EmptyState, FieldError, Label, PageHeader, Select, Spinner } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, FieldError, Label, PageHeader, Select, StackSkeleton } from '@/components/ui';
 import { PresenceToggle } from '@/features/visits/PresenceToggle';
 import { ApiError, v1Api } from '@/lib/api';
 import { formatDateTime, parseTstzrange } from '@/lib/format';
@@ -98,7 +98,18 @@ export function PendingIssuesPage() {
     }
   }, [highlightId, visitsQuery.data]);
 
-  if (visitsQuery.isLoading || staffQuery.isLoading) return <Spinner />;
+  if (visitsQuery.isLoading || staffQuery.isLoading) {
+    return (
+      <div>
+        <PageHeader
+          title="Central de pendências"
+          description="Registre presenças do dia e escale promotor/professor nas visitas sem equipe."
+          backTo="/app"
+        />
+        <StackSkeleton rows={3} />
+      </div>
+    );
+  }
 
   const staff = (staffQuery.data?.data ?? []).filter((user) => user.is_active !== false && !user.is_banned);
   const promoters = staff.filter((user) => user.role === 'promotor' && user.eligible !== false);
@@ -157,9 +168,10 @@ export function PendingIssuesPage() {
           {GROUP_LABELS.map(([key, label]) =>
             groups[key].length ? (
               <section key={key} className="space-y-3">
-                <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                  {label} <span className="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-700">{groups[key].length}</span>
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
+                  {label} <span className="ml-1 rounded-full bg-warm-100 px-2 py-0.5 text-xs text-warm-800">{groups[key].length}</span>
                 </h2>
+                <div className="stagger space-y-3">
                 {groups[key].map((visit) => {
                   const range = parseTstzrange(visit.period);
                   const selected = selectionFor(visit);
@@ -169,12 +181,12 @@ export function PendingIssuesPage() {
                     <Card
                       key={visit.id}
                       ref={isHighlight ? highlightRef : undefined}
-                      className={`space-y-4 ${isHighlight ? 'ring-2 ring-brand-400' : ''}`}
+                      className={`space-y-4 ${isHighlight ? 'ring-2 ring-brand-700' : ''}`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <p className="font-medium text-slate-900">{visit.candidates?.full_name ?? 'Visita'}</p>
-                          <p className="text-sm text-slate-600">{range ? formatDateTime(range.start) : '—'}</p>
+                          <p className="font-medium text-ink">{visit.candidates?.full_name ?? 'Visita'}</p>
+                          <p className="text-sm text-ink-muted">{range ? formatDateTime(range.start) : '—'}</p>
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge status={visit.status} />
@@ -185,8 +197,8 @@ export function PendingIssuesPage() {
                       </div>
 
                       {key === 'presenca_pendente' ? (
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
-                          <p className="text-sm text-slate-700">O horário desta visita já começou. O visitante compareceu?</p>
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warm-50 p-3">
+                          <p className="text-sm text-warm-900">O horário desta visita já começou. O visitante compareceu?</p>
                           <PresenceToggle visitId={visit.id} status={visit.status} />
                         </div>
                       ) : (
@@ -215,7 +227,7 @@ export function PendingIssuesPage() {
                                 </Select>
                               </div>
                               {!promoters.length ? (
-                                <p className="mt-1 text-xs text-amber-700">Nenhum promotor apto (onboarding, foto e idade em dia).</p>
+                                <p className="mt-1 text-xs text-warm-700">Nenhum promotor apto (onboarding, foto e idade em dia).</p>
                               ) : null}
                             </div>
                             <div>
@@ -256,6 +268,7 @@ export function PendingIssuesPage() {
                     </Card>
                   );
                 })}
+                </div>
               </section>
             ) : null,
           )}

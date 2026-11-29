@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { Badge, Button, Card, EmptyState, PageHeader, Spinner, Textarea } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, PageHeader, StackSkeleton, Textarea } from '@/components/ui';
 import { v1Api } from '@/lib/api';
 import { formatDateTime, parseTstzrange } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
@@ -50,7 +50,14 @@ export function InvitationsPage({ title = 'Convocações' }: { title?: string })
     },
   });
 
-  if (listQuery.isLoading) return <Spinner />;
+  if (listQuery.isLoading) {
+    return (
+      <div>
+        <PageHeader title={title} description="Aceite ou recuse as solicitações pendentes." />
+        <StackSkeleton rows={3} />
+      </div>
+    );
+  }
 
   const items = listQuery.data ?? [];
 
@@ -60,7 +67,7 @@ export function InvitationsPage({ title = 'Convocações' }: { title?: string })
       {!items.length ? (
         <EmptyState title="Nenhuma pendência" description="Quando houver uma nova convocação, ela aparecerá aqui." />
       ) : (
-        <div className="space-y-4">
+        <div className="stagger space-y-4">
           {items.map((invitation) => {
             const range = parseTstzrange(invitation.visits?.period);
             const candidate = invitation.visits?.candidates;
@@ -68,8 +75,8 @@ export function InvitationsPage({ title = 'Convocações' }: { title?: string })
               <Card key={invitation.id} className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-lg font-semibold text-slate-900">{candidate?.firstName ?? 'Candidato'}</p>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-lg font-semibold tracking-tight text-ink">{candidate?.firstName ?? 'Candidato'}</p>
+                    <p className="text-sm text-ink-muted">
                       {range ? formatDateTime(range.start) : 'Horário a confirmar'}
                       {invitation.visits?.focus ? ` · foco ${invitation.visits.focus}` : ''}
                     </p>
@@ -77,9 +84,9 @@ export function InvitationsPage({ title = 'Convocações' }: { title?: string })
                   <Badge status={invitation.visits?.status ?? 'aguardando_promotor'} />
                 </div>
                 {candidate?.profile_summary ? (
-                  <p className="text-sm text-slate-700">{candidate.profile_summary}</p>
+                  <p className="text-sm leading-relaxed text-ink">{candidate.profile_summary}</p>
                 ) : null}
-                <p className="text-xs text-slate-500">Expira em {formatDateTime(invitation.expires_at)}</p>
+                <p className="text-xs text-ink-muted">Expira em {formatDateTime(invitation.expires_at)}</p>
 
                 {declineId === invitation.id ? (
                   <div className="space-y-2">
@@ -111,7 +118,7 @@ export function InvitationsPage({ title = 'Convocações' }: { title?: string })
                     >
                       Aceitar
                     </Button>
-                    <Button variant="secondary" onClick={() => setDeclineId(invitation.id)}>
+                    <Button variant="outline-danger" onClick={() => setDeclineId(invitation.id)}>
                       Recusar
                     </Button>
                   </div>

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { Button, Card, Input, Label, PageHeader, Select, Spinner } from '@/components/ui';
+import { Button, Card, Input, Label, PageHeader, Select, StackSkeleton } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { v1Api } from '@/lib/api';
 
@@ -72,7 +72,17 @@ export function AvailabilityPage() {
     },
   });
 
-  if (rulesQuery.isLoading) return <Spinner />;
+  if (rulesQuery.isLoading) {
+    return (
+      <div className="space-y-5">
+        <PageHeader
+          title="Disponibilidade"
+          description="Defina sua grade semanal e gere slots para os próximos 30 dias."
+        />
+        <StackSkeleton rows={2} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -82,18 +92,22 @@ export function AvailabilityPage() {
       />
 
       <Card className="space-y-3">
-        <h2 className="font-semibold">Regras atuais</h2>
-        <ul className="space-y-2 text-sm">
+        <h2 className="font-semibold tracking-tight text-ink">Regras atuais</h2>
+        <ul className="stagger space-y-2 text-sm">
           {(rulesQuery.data ?? []).map((rule) => (
-            <li key={`${rule.weekday}-${rule.start_time}-${rule.end_time}`} className="rounded-xl bg-slate-50 px-3 py-2">
-              {WEEKDAYS[rule.weekday]} · {String(rule.start_time).slice(0, 5)}–{String(rule.end_time).slice(0, 5)}
+            <li key={`${rule.weekday}-${rule.start_time}-${rule.end_time}`} className="flex min-h-11 items-center rounded-xl bg-canvas px-3 py-2 text-ink">
+              <span className="w-12 font-semibold text-brand-800">{WEEKDAYS[rule.weekday]}</span>
+              <span className="tabular-nums text-ink-muted">
+                {String(rule.start_time).slice(0, 5)}–{String(rule.end_time).slice(0, 5)}
+              </span>
             </li>
           ))}
-          {!(rulesQuery.data ?? []).length ? <li className="text-slate-500">Nenhuma regra cadastrada.</li> : null}
+          {!(rulesQuery.data ?? []).length ? <li className="text-ink-muted">Nenhuma regra cadastrada.</li> : null}
         </ul>
       </Card>
 
-      <Card className="grid gap-3 sm:grid-cols-3">
+      <Card className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <Label>Dia</Label>
           <Select value={weekday} onChange={(e) => setWeekday(Number(e.target.value))}>
@@ -112,7 +126,8 @@ export function AvailabilityPage() {
           <Label>Fim</Label>
           <Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
         </div>
-        <div className="sm:col-span-3 flex flex-wrap gap-2">
+        </div>
+        <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
           <Button disabled={saveMutation.isPending || !campusId} onClick={() => saveMutation.mutate()}>
             Salvar regra
           </Button>
@@ -120,9 +135,9 @@ export function AvailabilityPage() {
             Gerar slots (30 dias)
           </Button>
         </div>
-        {saveMutation.isError ? <p className="sm:col-span-3 text-sm text-rose-600">{(saveMutation.error as Error).message}</p> : null}
+        {saveMutation.isError ? <p className="text-sm text-danger-700">{(saveMutation.error as Error).message}</p> : null}
         {generateMutation.isSuccess ? (
-          <p className="sm:col-span-3 text-sm text-emerald-700">Slots gerados: {JSON.stringify(generateMutation.data)}</p>
+          <p className="text-sm text-success-700">Slots gerados: {JSON.stringify(generateMutation.data)}</p>
         ) : null}
       </Card>
     </div>
