@@ -14,7 +14,7 @@ import {
 import { ptBR } from 'date-fns/locale';
 import { useMemo, useState } from 'react';
 
-import { Button, Card, EmptyState, Spinner } from '@/components/ui';
+import { Button, Card, EmptyState, Skeleton } from '@/components/ui';
 import { ApiError, publicApi } from '@/lib/api';
 import { formatTime } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
@@ -117,7 +117,16 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
     },
   });
 
-  if (windowsQuery.isLoading) return <Spinner label="Carregando calendário…" />;
+  if (windowsQuery.isLoading) {
+    return (
+      <div className="space-y-3" role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">Carregando calendário…</span>
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-11 w-full" />
+      </div>
+    );
+  }
 
   if (windowsQuery.isError) {
     const message =
@@ -154,8 +163,8 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-slate-900">Escolha o dia e o horário</h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <h2 className="text-xl font-bold tracking-tight text-ink">Escolha o dia e o horário</h2>
+        <p className="mt-1 text-sm text-ink-muted">
           Dias com vaga aparecem destacados. Ao escolher um dia, mostramos quem conduz a visita.
         </p>
       </div>
@@ -169,7 +178,7 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
           >
             ‹
           </Button>
-          <p className="text-sm font-semibold capitalize text-slate-800">
+          <p className="text-sm font-semibold capitalize text-ink">
             {format(month, 'MMMM yyyy', { locale: ptBR })}
           </p>
           <Button
@@ -180,7 +189,7 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
             ›
           </Button>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-500">
+        <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-ink-muted">
           {WEEKDAYS.map((label, index) => (
             <span key={`${label}-${index}`}>{label}</span>
           ))}
@@ -202,11 +211,11 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
                   setSelectedWindow(windows[0] ?? null);
                   setError(null);
                 }}
-                className={`rounded-xl px-1 py-2 text-sm ${
+                className={`lift min-h-11 rounded-xl px-1 py-2 text-sm disabled:hover:scale-100 ${
                   active
-                    ? 'bg-brand-600 font-semibold text-white'
+                    ? 'bg-brand-700 font-semibold text-white'
                     : available
-                      ? 'bg-brand-50 font-medium text-brand-800 hover:bg-brand-100'
+                      ? 'bg-brand-100 font-medium text-brand-800 hover:bg-brand-200'
                       : 'text-slate-300'
                 } ${inMonth ? '' : 'opacity-40'}`}
               >
@@ -219,7 +228,7 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
 
       {selectedDay ? (
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold capitalize text-slate-800">
+          <h3 className="text-sm font-semibold capitalize text-ink">
             {format(parseISO(selectedDay), "EEEE, dd 'de' MMMM", { locale: ptBR })}
           </h3>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -229,8 +238,8 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
                 <button
                   key={`${window.startsAt}-${window.promoter.id}`}
                   type="button"
-                  className={`rounded-xl border px-3 py-2 text-sm ${
-                    active ? 'border-brand-600 bg-brand-50 font-semibold text-brand-900' : 'border-slate-200 bg-white'
+                  className={`lift min-h-11 rounded-xl border px-3 py-2 text-sm ${
+                    active ? 'border-brand-700 bg-brand-100 font-semibold text-brand-900' : 'border-slate-200 bg-white text-ink'
                   }`}
                   onClick={() => {
                     setSelectedWindow(window);
@@ -245,11 +254,11 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
 
           {selectedWindow ? (
             <Card className="space-y-2">
-              <p className="text-sm font-semibold text-slate-900">Equipe deste horário</p>
-              <p className="text-sm text-slate-700">
+              <p className="text-sm font-semibold text-ink">Equipe deste horário</p>
+              <p className="text-sm text-ink">
                 Promotor: <span className="font-medium">{selectedWindow.promoter.name}</span>
               </p>
-              <p className="text-sm text-slate-700">
+              <p className="text-sm text-ink">
                 Professor:{' '}
                 <span className="font-medium">
                   {selectedWindow.professor?.name ?? 'não haverá professor neste horário'}
@@ -259,10 +268,10 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
           ) : null}
         </div>
       ) : (
-        <p className="text-sm text-slate-500">Selecione um dia destacado no calendário.</p>
+        <p className="text-sm text-ink-muted">Selecione um dia destacado no calendário.</p>
       )}
 
-      {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+      {error ? <p className="text-sm text-danger-700">{error}</p> : null}
 
       <Button
         className="w-full"

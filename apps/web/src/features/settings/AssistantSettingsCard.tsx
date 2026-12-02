@@ -2,7 +2,7 @@ import { assistantSettingsSchema, type AssistantSettings } from '@campusflow/sha
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
-import { Button, Card, FieldError, Input, Label, Spinner, Textarea } from '@/components/ui';
+import { Button, Card, FieldError, Input, Label, Skeleton, Textarea } from '@/components/ui';
 import { ApiError, v1Api } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
 
@@ -72,30 +72,30 @@ export function AssistantSettingsCard() {
   return (
     <Card className="space-y-4">
       <div>
-        <h2 className="font-semibold">Assistente virtual</h2>
-        <p className="text-sm text-slate-600">
+        <h2 className="font-semibold tracking-tight text-ink">Assistente virtual</h2>
+        <p className="text-sm text-ink-muted">
           Conduz por conversa a coleta do perfil do visitante. Se estiver desligado ou indisponível, o candidato responde pelo
           questionário de opções.
         </p>
       </div>
 
       {settingsQuery.isLoading ? (
-        <Spinner />
+        <Skeleton className="h-28 w-full" />
       ) : settingsQuery.isError || !form ? (
-        <p className="text-sm text-rose-600">Não foi possível carregar a configuração do assistente.</p>
+        <p className="text-sm text-danger-700">Não foi possível carregar a configuração do assistente.</p>
       ) : (
         <>
           {!settingsQuery.data?.llmAvailable ? (
-            <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+            <p className="rounded-xl border border-warm-200 bg-warm-50 px-3 py-2 text-sm text-warm-900" role="status">
               A LLM está desligada no ambiente da API (<code>LLM_ENABLED</code> e <code>LLM_API_KEY</code>). Enquanto isso, o
               chatbot segue pelo questionário de opções mesmo com o assistente ligado aqui.
             </p>
           ) : null}
 
-          <label className="flex items-center gap-3 text-sm font-medium text-slate-800">
+          <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
             <input
               type="checkbox"
-              className="h-5 w-5 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+              className="h-5 w-5 rounded border-slate-300 accent-brand-700"
               checked={form.enabled}
               onChange={(e) => update({ enabled: e.target.checked })}
             />
@@ -136,14 +136,14 @@ export function AssistantSettingsCard() {
 
           <div className="space-y-3">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Fatos institucionais</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="text-sm font-semibold text-ink">Fatos institucionais</h3>
+              <p className="text-xs text-ink-muted">
                 O assistente só responde perguntas sobre a instituição com base nesta lista; o que não estiver aqui vira dúvida
                 para a visita. Este texto é enviado ao provedor de IA: não inclua dados pessoais.
               </p>
             </div>
             {form.facts.map((fact, index) => (
-              <div key={index} className="space-y-2 rounded-xl bg-slate-50 p-3">
+              <div key={index} className="space-y-2 rounded-xl bg-canvas p-3">
                 <div className="flex items-end gap-2">
                   <div className="flex-1">
                     <Label htmlFor={`assistant-fact-topic-${index}`}>Tópico</Label>
@@ -175,7 +175,7 @@ export function AssistantSettingsCard() {
                 </div>
               </div>
             ))}
-            {!form.facts.length ? <p className="text-sm text-slate-500">Nenhum fato cadastrado.</p> : null}
+            {!form.facts.length ? <p className="text-sm text-ink-muted">Nenhum fato cadastrado.</p> : null}
             <Button
               variant="secondary"
               disabled={form.facts.length >= MAX_FACTS}
@@ -191,7 +191,7 @@ export function AssistantSettingsCard() {
               {saveMutation.isPending ? 'Salvando…' : 'Salvar assistente'}
             </Button>
             {saved ? (
-              <p className="text-sm text-emerald-700" role="status">
+              <p className="text-sm text-success-700" role="status">
                 Configuração salva.
               </p>
             ) : null}

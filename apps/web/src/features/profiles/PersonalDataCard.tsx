@@ -48,8 +48,8 @@ export function PersonalDataCard({ title = 'Dados pessoais', description, requir
   return (
     <Card className="space-y-4">
       <div>
-        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-        {description ? <p className="text-sm text-slate-600">{description}</p> : null}
+        <h2 className="text-base font-semibold tracking-tight text-ink">{title}</h2>
+        {description ? <p className="text-sm text-ink-muted">{description}</p> : null}
       </div>
 
       <AvatarUploader

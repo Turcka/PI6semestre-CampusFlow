@@ -41,7 +41,7 @@ export function PresenceToggle({ visitId, status, onChanged, compact = false }: 
   if (!PRESENCE_STATUSES.includes(status)) return null;
 
   const decided = status === 'realizada' || status === 'ausente';
-  const sizeClass = compact ? 'min-h-9 px-3 text-xs' : '';
+  const sizeClass = compact ? 'px-3 text-xs' : '';
 
   return (
     <div className="flex flex-col gap-1">
@@ -50,7 +50,7 @@ export function PresenceToggle({ visitId, status, onChanged, compact = false }: 
           <>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                status === 'realizada' ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'
+                status === 'realizada' ? 'bg-success-100 text-success-800' : 'bg-alert-100 text-alert-800'
               }`}
             >
               {status === 'realizada' ? 'Presente' : 'Ausente'}
@@ -67,20 +67,16 @@ export function PresenceToggle({ visitId, status, onChanged, compact = false }: 
           </>
         ) : (
           <>
-            <Button
-              className={`bg-green-600 hover:bg-green-700 focus:ring-green-500 ${sizeClass}`}
-              disabled={mutation.isPending}
-              onClick={() => mutation.mutate(true)}
-            >
+            <Button className={sizeClass} disabled={mutation.isPending} onClick={() => mutation.mutate(true)}>
               Presente
             </Button>
-            <Button variant="secondary" className={sizeClass} disabled={mutation.isPending} onClick={() => mutation.mutate(false)}>
+            <Button variant="outline-alert" className={sizeClass} disabled={mutation.isPending} onClick={() => mutation.mutate(false)}>
               Ausente
             </Button>
           </>
         )}
       </div>
-      {error ? <p className="text-xs text-rose-600">{error}</p> : null}
+      {error ? <p className="text-xs text-danger-700">{error}</p> : null}
     </div>
   );
 }

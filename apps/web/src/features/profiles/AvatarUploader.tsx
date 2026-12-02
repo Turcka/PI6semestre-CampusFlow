@@ -86,7 +86,7 @@ export function AvatarUploader({ userId, currentUrl, name, onUploaded, disabled 
   return (
     <div className="flex items-center gap-4">
       {src ? (
-        <img src={src} alt={`Foto de ${name}`} className="h-20 w-20 rounded-full object-cover ring-2 ring-slate-200" />
+        <img src={src} alt={`Foto de ${name}`} className="h-20 w-20 rounded-full object-cover ring-2 ring-brand-100" />
       ) : (
         <span className="inline-flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-xl font-bold text-brand-800">
           {initials || '?'}
@@ -108,8 +108,8 @@ export function AvatarUploader({ userId, currentUrl, name, onUploaded, disabled 
         <Button type="button" variant="secondary" disabled={disabled || busy} onClick={() => inputRef.current?.click()}>
           {busy ? 'Enviando…' : src ? 'Trocar foto' : 'Enviar foto'}
         </Button>
-        <p className="text-xs text-slate-500">JPG, PNG ou WebP. A foto é redimensionada para 512px.</p>
-        {error ? <p className="text-xs text-rose-600">{error}</p> : null}
+        <p className="text-xs text-ink-muted">JPG, PNG ou WebP. A foto é redimensionada para 512px.</p>
+        {error ? <p className="text-xs text-danger-700">{error}</p> : null}
       </div>
     </div>
   );

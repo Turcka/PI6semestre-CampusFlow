@@ -120,12 +120,13 @@ export function VisitJourneyPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-xl space-y-6">
       <Stepper steps={STEPS} current={step} />
       <Card>
-        <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
           Etapa: {currentStepLabel}
         </p>
+        <div key={`${step}-${mode}`} className="step-swap">
 
         {step === 0 ? (
           <RegisterStep
@@ -168,13 +169,13 @@ export function VisitJourneyPage() {
         {step === 1 && sessionId && mode !== 'llm' ? (
           <div className="space-y-4">
             {fellBack ? (
-              <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+              <p className="rounded-xl border border-warm-200 bg-warm-50 px-3 py-2 text-sm text-warm-900" role="status">
                 Seguimos com perguntas de múltipla escolha. O que você já respondeu foi mantido.
               </p>
             ) : null}
             {canReturnToChat ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-ink-muted">
                   {personaName ? `A conversa com ${personaName} continua de onde parou.` : 'A conversa com o assistente continua de onde parou.'}
                 </p>
                 <Button
@@ -189,7 +190,7 @@ export function VisitJourneyPage() {
                 </Button>
               </div>
             ) : null}
-            {returnError ? <p className="text-sm text-rose-600">{returnError}</p> : null}
+            {returnError ? <p className="text-sm text-danger-700">{returnError}</p> : null}
             <ChatbotConversation sessionId={sessionId} candidateToken={portalToken || undefined} onFinished={goToReview} />
           </div>
         ) : null}
@@ -209,7 +210,7 @@ export function VisitJourneyPage() {
         {step === 3 && candidateId && portalToken ? (
           <div className="space-y-4">
             {profileSummary ? (
-              <p className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-900">{profileSummary}</p>
+              <p className="rounded-xl border border-brand-100 bg-brand-50 px-3 py-2 text-sm text-brand-900">{profileSummary}</p>
             ) : null}
             <WindowPicker
               candidateId={candidateId}
@@ -233,6 +234,7 @@ export function VisitJourneyPage() {
             portalToken={portalToken}
           />
         ) : null}
+        </div>
       </Card>
     </div>
   );

@@ -22,7 +22,6 @@ export const requireCandidateToken: RequestHandler = (req, _res, next) => {
   req.candidateToken = token;
   next();
 };
-
 /**
  * Período de tolerância das rotas antigas do chatbot: aceita a chamada sem token (registrando um
  * aviso) e, quando o token vem, ele é conferido no service. Trocar por `requireCandidateToken`
@@ -34,3 +33,4 @@ export const optionalCandidateToken: RequestHandler = (req, _res, next) => {
   else logger.warn({ requestId: req.requestId, method: req.method, route: req.baseUrl + req.path }, 'Rota do chatbot chamada sem X-Candidate-Token');
   next();
 };
+

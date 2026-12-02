@@ -2,7 +2,7 @@ import { USER_ROLES, isAdult, type UserRole } from '@campusflow/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-import { Button, Card, Drawer, FieldError, Input, Label, PageHeader, Select, Spinner, Textarea } from '@/components/ui';
+import { Button, Card, Drawer, FieldError, Input, Label, PageHeader, Select, Skeleton, Textarea } from '@/components/ui';
 import { ONBOARDING_LABELS, useAuth } from '@/features/auth/AuthProvider';
 import { ApiError, v1Api } from '@/lib/api';
 import { queryKeys } from '@/lib/query-keys';
@@ -28,7 +28,7 @@ type ModerationAction = { kind: 'ban' | 'remove'; user: UserRow };
 
 function UserAvatar({ user }: { user: UserRow }) {
   if (user.avatar_url) {
-    return <img src={user.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover ring-1 ring-slate-200" />;
+    return <img src={user.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover ring-2 ring-brand-100" />;
   }
   const initials = user.full_name
     .split(/\s+/)
@@ -85,7 +85,7 @@ function ModerationDrawer({
     >
       {isBan ? (
         <div className="space-y-3">
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-ink">
             O usuário perde o acesso imediatamente, sai do match e das escalações. As visitas futuras dele voltam para a
             central de pendências; o histórico é preservado. Pode ser revertido com &quot;Desbanir&quot;.
           </p>
@@ -96,7 +96,7 @@ function ModerationDrawer({
         </div>
       ) : (
         <div className="space-y-3">
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-ink">
             A conta é removida em definitivo. Visitas passadas continuam no histórico (sem o vínculo), visitas futuras
             voltam para a central de pendências. <strong>Esta ação não pode ser desfeita.</strong>
           </p>
@@ -264,49 +264,49 @@ export function SettingsPage() {
 
       <Card className="space-y-4">
         <div>
-          <h2 className="font-semibold">Usuários</h2>
-          <p className="text-sm text-slate-600">
+          <h2 className="font-semibold tracking-tight text-ink">Usuários</h2>
+          <p className="text-sm text-ink-muted">
             Banir suspende o acesso mantendo o histórico; expulsar remove a conta. Promotores precisam estar &quot;aptos&quot; para
             receber visitas.
           </p>
         </div>
 
         {usersQuery.isLoading ? (
-          <Spinner />
+          <Skeleton className="h-40 w-full" />
         ) : (
-          <ul className="space-y-2 text-sm">
+          <ul className="stagger space-y-2 text-sm">
             {(usersQuery.data?.data ?? []).map((user) => {
               const isSelf = user.id === me?.profile.id;
               return (
                 <li
                   key={user.id}
-                  className={`flex flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-2 ${
-                    user.is_banned ? 'bg-rose-50 ring-1 ring-rose-100' : 'bg-slate-50'
+                  className={`flex min-h-11 flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-2 ${
+                    user.is_banned ? 'bg-danger-50 ring-1 ring-danger-100' : 'bg-canvas'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <UserAvatar user={user} />
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-slate-900">
+                      <p className="truncate font-medium text-ink">
                         {user.full_name}
-                        {isSelf ? <span className="ml-1 text-xs text-slate-500">(você)</span> : null}
+                        {isSelf ? <span className="ml-1 text-xs text-ink-muted">(você)</span> : null}
                       </p>
-                      <p className="truncate text-xs text-slate-500">{user.email}</p>
-                      {user.is_banned && user.ban_reason ? <p className="text-xs text-rose-700">Banido: {user.ban_reason}</p> : null}
+                      <p className="truncate text-xs text-ink-muted">{user.email}</p>
+                      {user.is_banned && user.ban_reason ? <p className="text-xs text-danger-700">Banido: {user.ban_reason}</p> : null}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-white px-2 py-0.5 text-xs capitalize text-slate-600 ring-1 ring-slate-200">
+                    <span className="rounded-full bg-white px-2 py-0.5 text-xs capitalize text-ink-muted ring-1 ring-slate-200">
                       {user.role}
                       {!user.is_active && !user.is_banned ? ' · inativo' : ''}
                     </span>
                     {user.is_banned ? (
-                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800">Banido</span>
+                      <span className="rounded-full bg-danger-100 px-2 py-0.5 text-xs font-semibold text-danger-800">Banido</span>
                     ) : null}
                     {user.role === 'promotor' && !user.is_banned ? (
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                          user.eligible ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
+                          user.eligible ? 'bg-success-100 text-success-800' : 'bg-warm-100 text-warm-800'
                         }`}
                         title={user.eligible ? 'Pronto para receber visitas' : (user.eligibilityMissing ?? []).map((k) => ONBOARDING_LABELS[k] ?? k).join('; ')}
                       >
@@ -316,13 +316,13 @@ export function SettingsPage() {
                     {!isSelf ? (
                       <>
                         {user.is_banned ? (
-                          <Button variant="secondary" className="min-h-9 px-3 text-xs" disabled={unbanMutation.isPending} onClick={() => unbanMutation.mutate(user.id)}>
+                          <Button variant="secondary" className="px-3 text-xs" disabled={unbanMutation.isPending} onClick={() => unbanMutation.mutate(user.id)}>
                             Desbanir
                           </Button>
                         ) : (
                           <Button
-                            variant="secondary"
-                            className="min-h-9 px-3 text-xs"
+                            variant="outline-danger"
+                            className="px-3 text-xs"
                             onClick={() => {
                               setModerationError(null);
                               setModeration({ kind: 'ban', user });
@@ -333,7 +333,7 @@ export function SettingsPage() {
                         )}
                         <Button
                           variant="danger"
-                          className="min-h-9 px-3 text-xs"
+                          className="px-3 text-xs"
                           onClick={() => {
                             setModerationError(null);
                             setModeration({ kind: 'remove', user });
@@ -348,7 +348,7 @@ export function SettingsPage() {
               );
             })}
             {!(usersQuery.data?.data ?? []).length ? (
-              <li className="text-slate-500">Nenhum usuário listado ainda.</li>
+              <li className="text-ink-muted">Nenhum usuário listado ainda.</li>
             ) : null}
           </ul>
         )}
@@ -366,8 +366,8 @@ export function SettingsPage() {
         />
 
         <div className="border-t border-slate-100 pt-4">
-          <h3 className="text-sm font-semibold text-slate-900">Novo usuário</h3>
-          <p className="text-xs text-slate-500">Cadastre admin, promotor ou professor com senha (útil em ambiente local).</p>
+          <h3 className="text-sm font-semibold text-ink">Novo usuário</h3>
+          <p className="text-xs text-ink-muted">Cadastre admin, promotor ou professor com senha (útil em ambiente local).</p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -411,15 +411,15 @@ export function SettingsPage() {
                     key={course.id}
                     type="button"
                     onClick={() => toggleCourse(course.id)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'
+                    className={`lift min-h-11 rounded-full px-3 text-xs font-medium ${
+                      active ? 'bg-brand-700 text-white' : 'bg-canvas text-ink ring-1 ring-slate-200'
                     }`}
                   >
                     {course.name}
                   </button>
                 );
               })}
-              {!courses.length ? <p className="text-sm text-slate-500">Nenhum curso encontrado.</p> : null}
+              {!courses.length ? <p className="text-sm text-ink-muted">Nenhum curso encontrado.</p> : null}
             </div>
           </div>
         ) : null}
@@ -439,15 +439,15 @@ export function SettingsPage() {
       <AssistantSettingsCard />
 
       <Card className="space-y-3">
-        <h2 className="font-semibold">Perguntas do chatbot</h2>
+        <h2 className="font-semibold tracking-tight text-ink">Perguntas do chatbot</h2>
         {questionsQuery.isLoading ? (
-          <Spinner />
+          <Skeleton className="h-24 w-full" />
         ) : (
-          <ul className="space-y-2 text-sm">
+          <ul className="stagger space-y-2 text-sm">
             {(questionsQuery.data ?? []).map((question) => (
-              <li key={question.id} className="rounded-xl bg-slate-50 px-3 py-2">
+              <li key={question.id} className="rounded-xl bg-canvas px-3 py-2 text-ink">
                 <span className="font-medium">{question.key}</span> · {question.prompt}
-                <span className="ml-2 text-xs text-slate-500">{question.kind}</span>
+                <span className="ml-2 text-xs text-ink-muted">{question.kind}</span>
               </li>
             ))}
           </ul>
@@ -477,21 +477,21 @@ export function SettingsPage() {
       </Card>
 
       <Card>
-        <h2 className="mb-3 font-semibold">Pesos do match</h2>
+        <h2 className="mb-3 font-semibold tracking-tight text-ink">Pesos do match</h2>
         {weightsQuery.isLoading ? (
-          <Spinner />
+          <Skeleton className="h-24 w-full" />
         ) : (
-          <ul className="space-y-2 text-sm">
+          <ul className="stagger space-y-2 text-sm">
             {(weightsQuery.data ?? []).map((weight) => (
-              <li key={weight.criterion} className="flex justify-between rounded-xl bg-slate-50 px-3 py-2">
+              <li key={weight.criterion} className="flex min-h-11 items-center justify-between rounded-xl bg-canvas px-3 py-2 text-ink">
                 <span>{weight.criterion}</span>
-                <span>
+                <span className="tabular-nums text-ink-muted">
                   {weight.weight} · {weight.kind}
                 </span>
               </li>
             ))}
             {!(weightsQuery.data ?? []).length ? (
-              <li className="text-slate-500">Nenhum peso cadastrado (o banco pode usar defaults no RPC).</li>
+              <li className="text-ink-muted">Nenhum peso cadastrado (o banco pode usar defaults no RPC).</li>
             ) : null}
           </ul>
         )}

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
-import { Button, Card, PageHeader, Spinner, Stepper } from '@/components/ui';
+import { Button, Card, PageHeader, Skeleton, StackSkeleton, Stepper } from '@/components/ui';
 import { ONBOARDING_LABELS, homeForRole, useAuth } from '@/features/auth/AuthProvider';
 import { ChatbotConversation } from '@/features/chatbot/ChatbotConversation';
 import { PersonalDataCard } from '@/features/profiles/PersonalDataCard';
@@ -85,7 +85,7 @@ export function PromoterOnboardingPage() {
     onError: (err) => setError(err instanceof ApiError ? err.message : 'Não foi possível concluir o onboarding.'),
   });
 
-  if (!me) return <Spinner />;
+  if (!me) return <StackSkeleton rows={3} />;
   if (me.profile.role !== 'promotor') {
     navigate(homeForRole(me.profile.role), { replace: true });
     return null;
@@ -100,10 +100,11 @@ export function PromoterOnboardingPage() {
 
       <Stepper steps={STEPS} current={step} />
 
+      <div key={step} className="step-swap space-y-5">
       {onboarding && !onboarding.completed ? (
-        <Card className="border-amber-200 bg-amber-50">
-          <p className="text-sm font-medium text-amber-900">Pendências para ficar apto:</p>
-          <ul className="mt-1 list-disc pl-5 text-sm text-amber-900">
+        <Card className="border-warm-200 bg-warm-50">
+          <p className="text-sm font-medium text-warm-900">Pendências para ficar apto:</p>
+          <ul className="mt-1 list-disc pl-5 text-sm text-warm-900">
             {onboarding.missing.map((key) => (
               <li key={key}>{ONBOARDING_LABELS[key] ?? key}</li>
             ))}
@@ -111,7 +112,7 @@ export function PromoterOnboardingPage() {
         </Card>
       ) : null}
 
-      {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+      {error ? <p className="text-sm text-danger-700">{error}</p> : null}
 
       {step === 0 ? (
         <div className="space-y-3">
@@ -125,15 +126,15 @@ export function PromoterOnboardingPage() {
               Continuar para o questionário
             </Button>
           </div>
-          {!personalDone ? <p className="text-right text-xs text-slate-500">Envie a foto e informe a data de nascimento para continuar.</p> : null}
+          {!personalDone ? <p className="text-right text-xs text-ink-muted">Envie a foto e informe a data de nascimento para continuar.</p> : null}
         </div>
       ) : null}
 
       {step === 1 ? (
         <div className="space-y-3">
           <Card>
-            <h2 className="text-base font-semibold text-slate-900">Passo 2 — Questionário comportamental</h2>
-            <p className="text-sm text-slate-600">
+            <h2 className="text-base font-semibold tracking-tight text-ink">Passo 2 — Questionário comportamental</h2>
+            <p className="text-sm text-ink-muted">
               Suas respostas alimentam o perfil usado pelo match com os visitantes. Leva cerca de 3 minutos.
             </p>
           </Card>
@@ -149,7 +150,10 @@ export function PromoterOnboardingPage() {
               Tentar novamente
             </Button>
           ) : (
-            <Spinner label="Preparando questionário…" />
+            <div role="status" aria-live="polite">
+              <span className="sr-only">Preparando questionário…</span>
+              <Skeleton className="h-28 w-full" />
+            </div>
           )}
           <Button variant="ghost" onClick={() => setStep(0)}>
             ‹ Voltar aos dados pessoais
@@ -160,17 +164,17 @@ export function PromoterOnboardingPage() {
       {step === 2 ? (
         <div className="space-y-3">
           <Card className="space-y-3">
-            <h2 className="text-base font-semibold text-slate-900">Passo 3 — Revise suas respostas</h2>
-            {reviewQuery.isLoading ? <Spinner /> : null}
+            <h2 className="text-base font-semibold tracking-tight text-ink">Passo 3 — Revise suas respostas</h2>
+            {reviewQuery.isLoading ? <Skeleton className="h-24 w-full" /> : null}
             {reviewQuery.data ? (
               <dl className="divide-y divide-slate-100">
                 {reviewQuery.data.answers.map((answer) => (
                   <div key={answer.id} className="py-2">
-                    <dt className="text-xs uppercase tracking-wide text-slate-500">{answer.chatbot_questions?.prompt}</dt>
-                    <dd className="text-sm text-slate-800">{answerLabel(answer)}</dd>
+                    <dt className="text-xs uppercase tracking-wide text-ink-muted">{answer.chatbot_questions?.prompt}</dt>
+                    <dd className="text-sm text-ink">{answerLabel(answer)}</dd>
                   </div>
                 ))}
-                {!reviewQuery.data.answers.length ? <p className="text-sm text-slate-500">Nenhuma resposta registrada.</p> : null}
+                {!reviewQuery.data.answers.length ? <p className="text-sm text-ink-muted">Nenhuma resposta registrada.</p> : null}
               </dl>
             ) : null}
           </Card>
@@ -186,14 +190,11 @@ export function PromoterOnboardingPage() {
       ) : null}
 
       {step === 3 ? (
-        <Card className="space-y-3 text-center">
-          <p className="text-4xl" aria-hidden="true">
-            🎉
-          </p>
-          <h2 className="text-lg font-semibold text-slate-900">
+        <Card className="space-y-3 border-success-200 bg-success-50 text-center">
+          <h2 className="text-lg font-semibold tracking-tight text-success-800">
             {onboarding?.completed ? 'Você está apto a receber visitas!' : 'Onboarding registrado'}
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-success-800">
             {onboarding?.completed
               ? 'A partir de agora você entra no match automático e pode ser escalado pela administração.'
               : 'Ainda há pendências listadas acima. Resolva-as para ficar apto.'}
@@ -220,6 +221,7 @@ export function PromoterOnboardingPage() {
           </div>
         </Card>
       ) : null}
+      </div>
     </div>
   );
 }

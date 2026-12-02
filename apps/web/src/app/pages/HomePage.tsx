@@ -7,22 +7,23 @@ export function HomePage() {
   const { me, loading } = useAuth();
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-4xl flex-col justify-center gap-8 py-10">
-      <div>
+    <div className="flex flex-col justify-center gap-10 py-6 sm:py-14">
+      <div className="max-w-2xl">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-700">CampusFlow</p>
-        <h1 className="mt-3 max-w-2xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-3 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
           Visitas ao campus com match inteligente
         </h1>
-        <p className="mt-4 max-w-xl text-lg text-slate-600">
+        <p className="mt-4 text-lg leading-relaxed text-ink-muted">
           Candidatos passam por um questionário guiado; a plataforma encontra o promotor certo e organiza o aceite
           com a equipe.
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="space-y-3">
-          <h2 className="text-lg font-semibold text-slate-900">Sou candidato</h2>
-          <p className="text-sm text-slate-600">Cadastre-se, responda o chatbot e escolha um horário.</p>
+      <div className="stagger grid gap-4 sm:grid-cols-2">
+        <Card className="relative space-y-4 overflow-hidden">
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-brand-700" />
+          <h2 className="text-lg font-semibold tracking-tight text-ink">Sou candidato</h2>
+          <p className="text-sm leading-relaxed text-ink-muted">Cadastre-se, responda o chatbot e escolha um horário.</p>
           <Link to="/visita/sao-caetano">
             <Button className="w-full">Agendar visita · São Caetano</Button>
           </Link>
@@ -31,9 +32,10 @@ export function HomePage() {
           </Link>
         </Card>
 
-        <Card className="space-y-3">
-          <h2 className="text-lg font-semibold text-slate-900">Sou da instituição</h2>
-          <p className="text-sm text-slate-600">Admin, promotor ou professor.</p>
+        <Card className="relative space-y-4 overflow-hidden">
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-support-600" />
+          <h2 className="text-lg font-semibold tracking-tight text-ink">Sou da instituição</h2>
+          <p className="text-sm leading-relaxed text-ink-muted">Admin, promotor ou professor.</p>
           {loading ? (
             <Button className="w-full" disabled>
               Verificando sessão…

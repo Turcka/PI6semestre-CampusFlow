@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { Button, FieldError, Input, Label, Select, Spinner } from '@/components/ui';
+import { Button, FieldError, Input, Label, Select, Skeleton } from '@/components/ui';
 import { publicApi } from '@/lib/api';
 import { maskCpf, maskPhoneBr, phoneToE164, unmaskDigits } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
@@ -100,9 +100,21 @@ export function RegisterStep({ campusSlug, onRegistered }: Props) {
     }
   }
 
-  if (campusQuery.isLoading) return <Spinner label="Carregando campus…" />;
+  if (campusQuery.isLoading) {
+    return (
+      <div className="space-y-3" role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">Carregando campus…</span>
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-11 w-2/3" />
+      </div>
+    );
+  }
   if (campusQuery.isError || !campusQuery.data) {
-    return <p className="text-rose-600">Campus não encontrado. Confira o link (ex.: /visita/sao-caetano).</p>;
+    return <p className="text-sm text-danger-700">Campus não encontrado. Confira o link (ex.: /visita/sao-caetano).</p>;
   }
 
   const campus = campusQuery.data;
@@ -111,13 +123,13 @@ export function RegisterStep({ campusSlug, onRegistered }: Props) {
     <div className="space-y-6">
       <div>
         <p className="text-sm font-semibold text-brand-700">{campus.tenants?.name ?? 'Instituição'}</p>
-        <h2 className="mt-1 text-2xl font-bold text-slate-900">Agende sua visita</h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink">Agende sua visita</h2>
+        <p className="mt-1 text-sm text-ink-muted">
           {campus.name}
           {campus.address ? ` · ${campus.address}` : ''}
         </p>
         {campus.assistant?.enabled ? (
-          <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-900">
+          <p className="mt-3 rounded-xl border border-brand-100 bg-brand-50 px-3 py-2 text-sm text-brand-900">
             Depois do cadastro, você vai conversar com {campus.assistant.personaName}, assistente virtual da secretaria, para
             personalizarmos a sua visita.
           </p>
@@ -142,7 +154,7 @@ export function RegisterStep({ campusSlug, onRegistered }: Props) {
           />
           <FieldError>{form.formState.errors.cpf?.message}</FieldError>
           {import.meta.env.DEV ? (
-            <p className="mt-1 text-xs text-slate-500">Modo teste: qualquer CPF com 11 dígitos é aceito.</p>
+            <p className="mt-1 text-xs text-ink-muted">Modo teste: qualquer CPF com 11 dígitos é aceito.</p>
           ) : null}
         </div>
         <div>
@@ -173,8 +185,8 @@ export function RegisterStep({ campusSlug, onRegistered }: Props) {
           </Select>
           <FieldError>{form.formState.errors.courseId?.message}</FieldError>
         </div>
-        <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700">
-          <input type="checkbox" className="mt-1" {...form.register('lgpdConsent')} />
+        <label className="flex min-h-11 items-start gap-3 rounded-xl border border-slate-200 bg-canvas p-3 text-sm text-ink">
+          <input type="checkbox" className="mt-1 h-5 w-5 accent-brand-700" {...form.register('lgpdConsent')} />
           <span>
             Li e aceito o tratamento dos meus dados para agendamento da visita (LGPD). Estou ciente de que parte do atendimento
             pode ser feita por um assistente virtual de inteligência artificial e de que as mensagens da conversa podem ser

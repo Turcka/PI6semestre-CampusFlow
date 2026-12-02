@@ -86,7 +86,7 @@ export function Drawer({
       <button
         type="button"
         aria-label="Fechar painel"
-        className="absolute inset-0 h-full w-full cursor-default bg-slate-900/40 backdrop-blur-[1px]"
+        className="overlay-fade absolute inset-0 h-full w-full cursor-default bg-ink/40 backdrop-blur-[2px]"
         onClick={onClose}
         tabIndex={-1}
       />
@@ -97,15 +97,16 @@ export function Drawer({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`absolute flex flex-col bg-white shadow-2xl outline-none ${panelPosition}`}
+        data-side={side}
+        className={`drawer-panel absolute flex flex-col bg-white shadow-card outline-none ${panelPosition}`}
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-lg font-semibold capitalize text-slate-900">
+            <h2 id={titleId} className="text-lg font-semibold capitalize tracking-tight text-ink">
               {title}
             </h2>
             {description ? (
-              <p id={descriptionId} className="mt-0.5 text-sm text-slate-500">
+              <p id={descriptionId} className="mt-0.5 text-sm text-ink-muted">
                 {description}
               </p>
             ) : null}
@@ -114,7 +115,7 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="lift inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-brand-50 hover:text-ink focus:outline-none focus:ring-2 focus:ring-brand-300"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
@@ -122,7 +123,7 @@ export function Drawer({
           </button>
         </header>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer ? <footer className="border-t border-slate-100 px-5 py-3">{footer}</footer> : null}
+        {footer ? <footer className="border-t border-slate-100 bg-canvas/60 px-5 py-3">{footer}</footer> : null}
       </div>
     </div>,
     document.body,

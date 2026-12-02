@@ -76,7 +76,7 @@ function hasContent(insights: CandidateInsights) {
 
 function BulletList({ items }: { items: string[] }) {
   return (
-    <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+    <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -109,12 +109,12 @@ export function InsightsPanel({ insights, variant = 'cards' }: { insights: Candi
         <ol className="space-y-2">
           {priorities.map((priority) => (
             <li key={priority.key} className="flex gap-3 text-sm">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-insight-100 text-xs font-bold text-insight-800">
                 {priority.rank}
               </span>
               <span>
-                <span className="font-medium text-slate-900">{MATRICULATION_PRIORITY_LABELS[priority.key]}</span>
-                {priority.evidence ? <span className="block text-xs text-slate-500">“{priority.evidence}”</span> : null}
+                <span className="font-medium text-ink">{MATRICULATION_PRIORITY_LABELS[priority.key]}</span>
+                {priority.evidence ? <span className="block text-xs text-ink-muted">“{priority.evidence}”</span> : null}
               </span>
             </li>
           ))}
@@ -130,8 +130,8 @@ export function InsightsPanel({ insights, variant = 'cards' }: { insights: Candi
         <dl className="space-y-1 text-sm">
           {decision.map(([label, value]) => (
             <div key={label} className="flex flex-wrap gap-x-2">
-              <dt className="text-slate-500">{label}:</dt>
-              <dd className="font-medium text-slate-900">{value}</dd>
+              <dt className="text-ink-muted">{label}:</dt>
+              <dd className="font-medium text-ink">{value}</dd>
             </div>
           ))}
         </dl>
@@ -147,7 +147,7 @@ export function InsightsPanel({ insights, variant = 'cards' }: { insights: Candi
       <div className="space-y-4">
         {sections.map((section) => (
           <section key={section.title} className="space-y-2">
-            <h3 className="text-sm font-semibold text-slate-900">{section.title}</h3>
+            <h3 className="text-sm font-semibold text-ink">{section.title}</h3>
             {section.body}
           </section>
         ))}
@@ -158,8 +158,8 @@ export function InsightsPanel({ insights, variant = 'cards' }: { insights: Candi
   return (
     <>
       {sections.map((section) => (
-        <Card key={section.title} className="space-y-3">
-          <h3 className="font-semibold text-slate-900">{section.title}</h3>
+        <Card key={section.title} className="space-y-3 border-insight-100">
+          <h3 className="font-semibold tracking-tight text-ink">{section.title}</h3>
           {section.body}
         </Card>
       ))}
