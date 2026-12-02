@@ -56,7 +56,7 @@ const WEEKDAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
   const range = useMemo(() => {
     const start = startOfDay(new Date());
-    return { from: start.toISOString(), to: addDays(start, 21).toISOString() };
+    return { from: start.toISOString(), to: addDays(start, 60).toISOString() };
   }, []);
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [selectedDay, setSelectedDay] = useState<string | null>(null);

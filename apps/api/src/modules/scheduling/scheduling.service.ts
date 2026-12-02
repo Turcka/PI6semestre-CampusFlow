@@ -30,6 +30,44 @@ function requireUser(req: Request) {
   return { user: req.user, supabase: req.supabase };
 }
 
+/**
+ * A grade semanal só vira horário escolhível depois de materializada em `visit_slots`.
+ * Sem isso, um mês novo (como dezembro, em teste) aparece vazio mesmo com
+ * promotores e professores cadastrados. A função SQL grava todo slot como
+ * promotor; aqui o papel do professor é corrigido em seguida.
+ */
+async function syncProfessorSlotRoles(tenantId: string) {
+  const admin = getAdminClient();
+  const { data: professors, error: profileError } = await admin
+    .from('profiles')
+    .select('id')
+    .eq('tenant_id', tenantId)
+    .eq('role', 'professor');
+  if (profileError) throw AppError.badRequest(profileError.message);
+  const professorIds = (professors ?? []).map((professor) => professor.id);
+  if (!professorIds.length) return;
+
+  const { error: roleError } = await admin
+    .from('visit_slots')
+    .update({ owner_role: 'professor' })
+    .eq('tenant_id', tenantId)
+    .in('owner_id', professorIds)
+    .neq('owner_role', 'professor');
+  if (roleError) throw AppError.badRequest(roleError.message);
+}
+
+async function materializeVisitSlots(tenantId: string, fromIso: string, toIso: string) {
+  const admin = getAdminClient();
+  const { error } = await admin.rpc('generate_visit_slots', {
+    p_tenant_id: tenantId,
+    p_from: fromIso.slice(0, 10),
+    p_to: toIso.slice(0, 10),
+    p_owner_id: null,
+  });
+  if (error) mapRpcError(error);
+  await syncProfessorSlotRoles(tenantId);
+}
+
 async function assertCandidateAccess(candidateId: string, portalToken?: string) {
   const admin = getAdminClient();
   const { data, error } = await admin
@@ -54,6 +92,7 @@ export async function generateSlots(req: Request, input: GenerateSlots) {
     p_owner_id: ownerId,
   });
   if (error) mapRpcError(error);
+  await syncProfessorSlotRoles(user.tenantId);
   return { inserted: data as number };
 }
 
@@ -109,13 +148,17 @@ export async function rescheduleVisit(req: Request, visitId: string, input: Resc
 export async function listPublicWindows(query: PublicWindows) {
   const candidate = await assertCandidateAccess(query.candidateId, query.portalToken);
   const admin = getAdminClient();
+  if (candidate.tenant_id) {
+    await materializeVisitSlots(candidate.tenant_id, query.from, query.to);
+  }
+  const horizonStart = new Date(Math.max(Date.now(), Date.parse(query.from))).toISOString();
 
   let slotsQuery = admin
     .from('visit_slots')
     .select('id, owner_id, campus_id, starts_at, ends_at, capacity, booked_count, owner_role')
     .eq('is_open', true)
     .eq('owner_role', 'promotor')
-    .gte('starts_at', query.from)
+    .gte('starts_at', horizonStart)
     .lte('starts_at', query.to)
     .order('starts_at');
   if (candidate.campus_id) slotsQuery = slotsQuery.eq('campus_id', candidate.campus_id);
@@ -193,7 +236,7 @@ export async function listPublicWindows(query: PublicWindows) {
       .eq('is_open', true)
       .eq('owner_role', 'professor')
       .eq('campus_id', candidate.campus_id)
-      .gte('starts_at', query.from)
+      .gte('starts_at', horizonStart)
       .lte('starts_at', query.to);
     if (professorError) throw AppError.badRequest(professorError.message);
     professorSlots = (professorRows ?? []).filter((slot) => slot.booked_count < slot.capacity);
