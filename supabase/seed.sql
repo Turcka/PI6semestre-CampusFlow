@@ -63,18 +63,32 @@ values
 on conflict (id) do nothing;
 
 -- -----------------------------------------------------------------------------
--- Pesos do match (curso 30 / interesses 25 / comportamental 20 / foco 10 / experiência 10 / carga 5)
+-- Pesos do match. Promotor: curso 30 / interesses 25 / estilo 20 / comportamental 10 /
+-- foco 10 / experiência 10 / carga 5. Professor: estilo 30 / interesses 25 / curso 20 /
+-- foco 15 / carga 10 (desempate).
 -- -----------------------------------------------------------------------------
-insert into public.match_weights (tenant_id, criterion, weight, kind, min_score, is_active)
+insert into public.match_weights (tenant_id, criterion, weight, kind, min_score, is_active, audience)
 values
-  ('11111111-1111-1111-1111-111111111111', 'course_affinity',         30, 'mandatory',     0.50, true),
-  ('11111111-1111-1111-1111-111111111111', 'interest_overlap',        25, 'complementary', null, true),
-  ('11111111-1111-1111-1111-111111111111', 'behavioral_similarity',   20, 'complementary', null, true),
-  ('11111111-1111-1111-1111-111111111111', 'focus_alignment',         10, 'complementary', null, true),
-  ('11111111-1111-1111-1111-111111111111', 'service_experience',      10, 'complementary', null, true),
-  ('11111111-1111-1111-1111-111111111111', 'workload_balance',         5, 'tiebreaker',    null, true),
-  ('11111111-1111-1111-1111-111111111111', 'rating',                   0, 'complementary', null, false)
-on conflict (tenant_id, criterion) do nothing;
+  ('11111111-1111-1111-1111-111111111111', 'course_affinity',         30, 'mandatory',     0.50, true,  'promotor'),
+  ('11111111-1111-1111-1111-111111111111', 'interest_overlap',        25, 'complementary', null, true,  'promotor'),
+  ('11111111-1111-1111-1111-111111111111', 'learning_style',          20, 'complementary', null, true,  'promotor'),
+  ('11111111-1111-1111-1111-111111111111', 'behavioral_similarity',   10, 'complementary', null, true,  'promotor'),
+  ('11111111-1111-1111-1111-111111111111', 'focus_alignment',         10, 'complementary', null, true,  'promotor'),
+  ('11111111-1111-1111-1111-111111111111', 'service_experience',      10, 'complementary', null, true,  'promotor'),
+  ('11111111-1111-1111-1111-111111111111', 'workload_balance',         5, 'tiebreaker',    null, true,  'promotor'),
+  ('11111111-1111-1111-1111-111111111111', 'rating',                   0, 'complementary', null, false, 'promotor'),
+  ('11111111-1111-1111-1111-111111111111', 'learning_style',          30, 'complementary', null, true,  'professor'),
+  ('11111111-1111-1111-1111-111111111111', 'interest_overlap',        25, 'complementary', null, true,  'professor'),
+  ('11111111-1111-1111-1111-111111111111', 'course_affinity',         20, 'mandatory',     0.50, true,  'professor'),
+  ('11111111-1111-1111-1111-111111111111', 'focus_alignment',         15, 'complementary', null, true,  'professor'),
+  ('11111111-1111-1111-1111-111111111111', 'workload_balance',        10, 'tiebreaker',    null, true,  'professor')
+on conflict (tenant_id, criterion, audience) do nothing;
+
+insert into public.match_settings (tenant_id, audience, min_compatibility)
+values
+  ('11111111-1111-1111-1111-111111111111', 'promotor', 0.50),
+  ('11111111-1111-1111-1111-111111111111', 'professor', 0.50)
+on conflict (tenant_id, audience) do nothing;
 
 -- -----------------------------------------------------------------------------
 -- Políticas de agendamento
@@ -124,7 +138,7 @@ values
     'Como você prefere receber explicações?',
     'single_choice',
     '[
-      {"value":"pratica","label":"De forma prática, com demonstrações","traits":{"comunicacao":0.2,"perfil_tecnico":0.2}},
+      {"value":"pratica","label":"De forma prática, com demonstrações","traits":{"comunicacao":0.2,"perfil_tecnico":0.2,"aprendizagem_pratica":0.7}},
       {"value":"conversa","label":"Conversando e tirando dúvidas","traits":{"comunicacao":0.4}},
       {"value":"roteiro","label":"Com um roteiro estruturado","traits":{"comunicacao":0.1}}
     ]'::jsonb, 3
@@ -182,8 +196,8 @@ values
 on conflict (id) do nothing;
 
 -- Perguntas sobre decisão de matrícula (secretário virtual; também funcionam no modo de botões).
--- As options de `prioridades_matricula` não carregam interests/traits: são lidas pela síntese
--- e pelo dashboard, não pelo match.
+-- As options de `prioridades_matricula` também alimentam o match (foco, traços e interesses).
+-- `estilo_aprendizagem` é o eixo prática × teoria compartilhado com professor e promotor.
 insert into public.chatbot_questions (id, tenant_id, audience, key, prompt, kind, options, order_index)
 values
   (
@@ -193,12 +207,12 @@ values
     'multi_choice',
     '[
       {"value":"custo_bolsas","label":"Mensalidade, bolsas e financiamento"},
-      {"value":"empregabilidade","label":"Empregabilidade e estágios"},
-      {"value":"infraestrutura","label":"Laboratórios e infraestrutura"},
-      {"value":"reputacao","label":"Reputação e qualidade do ensino"},
+      {"value":"empregabilidade","label":"Empregabilidade e estágios","focus":"profissional","traits":{"comunicacao":0.1}},
+      {"value":"infraestrutura","label":"Laboratórios e infraestrutura","focus":"tecnico","interests":["laboratorios"],"traits":{"aprendizagem_pratica":0.4,"perfil_tecnico":0.2}},
+      {"value":"reputacao","label":"Reputação e qualidade do ensino","focus":"academico","traits":{"aprendizagem_teorica":0.4}},
       {"value":"localizacao","label":"Localização e deslocamento"},
-      {"value":"vida_campus","label":"Vida no campus (atléticas, eventos, convivência)"},
-      {"value":"intercambio","label":"Intercâmbio e dupla titulação"}
+      {"value":"vida_campus","label":"Vida no campus (atléticas, eventos, convivência)","focus":"institucional"},
+      {"value":"intercambio","label":"Intercâmbio e dupla titulação","focus":"academico"}
     ]'::jsonb, 4
   ),
   (
@@ -239,6 +253,24 @@ values
     ]'::jsonb, 11
   )
 on conflict (id) do nothing;
+
+insert into public.chatbot_questions (id, tenant_id, audience, key, prompt, kind, options, order_index)
+values
+  (
+    'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb14',
+    '11111111-1111-1111-1111-111111111111', 'candidato', 'estilo_aprendizagem',
+    'Como você prefere aprender um assunto novo?',
+    'single_choice',
+    '[
+      {"value":"pratica","label":"Na prática, fazendo e experimentando","traits":{"aprendizagem_pratica":0.85,"perfil_tecnico":0.15}},
+      {"value":"teoria","label":"Na teoria, entendendo o conceito antes","traits":{"aprendizagem_teorica":0.85}},
+      {"value":"misto","label":"Um pouco de cada","traits":{"aprendizagem_pratica":0.45,"aprendizagem_teorica":0.45}}
+    ]'::jsonb, 3
+  )
+on conflict (id) do update set
+  prompt = excluded.prompt,
+  options = excluded.options,
+  is_active = true;
 
 -- Secretário virtual ligado no tenant de desenvolvimento. Só tem efeito quando a API sobe com
 -- LLM_ENABLED=true e LLM_API_KEY; os fatos institucionais são cadastrados em Configurações.
@@ -295,7 +327,7 @@ values
     'Como você costuma explicar algo novo para alguém?',
     'single_choice',
     '[
-      {"value":"pratica","label":"Mostrando na prática, com exemplos e demonstrações","traits":{"comunicacao":0.2,"perfil_tecnico":0.2}},
+      {"value":"pratica","label":"Mostrando na prática, com exemplos e demonstrações","traits":{"comunicacao":0.2,"perfil_tecnico":0.2,"aprendizagem_pratica":0.7}},
       {"value":"conversa","label":"Numa conversa aberta, respondendo às dúvidas","traits":{"comunicacao":0.4}},
       {"value":"roteiro","label":"Seguindo um roteiro bem estruturado","traits":{"comunicacao":0.1}}
     ]'::jsonb, 3
@@ -343,6 +375,64 @@ values
     '[]'::jsonb, 7
   )
 on conflict (id) do nothing;
+
+-- Questionário do professor (audience = 'professor'). Mesmas chaves de trait do visitante.
+insert into public.chatbot_questions (id, tenant_id, audience, key, prompt, kind, options, order_index)
+values
+  (
+    'dddddddd-dddd-dddd-dddd-dddddddddd01',
+    '11111111-1111-1111-1111-111111111111', 'professor', 'pf_estilo',
+    'Como você costuma conduzir uma aula ou uma conversa com visitantes?',
+    'single_choice',
+    '[
+      {"value":"pratica","label":"Na prática, com demonstração e laboratório","focus":"tecnico","traits":{"aprendizagem_pratica":0.85,"perfil_tecnico":0.2},"interests":["laboratorios"]},
+      {"value":"teoria","label":"Na teoria, explicando o conceito com calma","focus":"academico","traits":{"aprendizagem_teorica":0.85}},
+      {"value":"misto","label":"Misturo teoria e prática","traits":{"aprendizagem_pratica":0.45,"aprendizagem_teorica":0.45}}
+    ]'::jsonb, 1
+  ),
+  (
+    'dddddddd-dddd-dddd-dddd-dddddddddd02',
+    '11111111-1111-1111-1111-111111111111', 'professor', 'pf_temas',
+    'Quais temas você gosta de mostrar para quem está conhecendo o curso?',
+    'multi_choice',
+    '[
+      {"value":"tec","label":"Tecnologia","interests":["tecnologia"],"traits":{"perfil_tecnico":0.3}},
+      {"value":"pes","label":"Pesquisa científica","interests":["pesquisa","laboratorios"],"traits":{"aprendizagem_teorica":0.2}},
+      {"value":"lab","label":"Laboratórios e projetos","interests":["laboratorios","tecnologia"],"traits":{"aprendizagem_pratica":0.3}},
+      {"value":"emp","label":"Carreira e mercado","interests":["empreendedorismo"],"focus":"profissional","traits":{"comunicacao":0.2}},
+      {"value":"sus","label":"Sustentabilidade","interests":["sustentabilidade"]},
+      {"value":"sau","label":"Saúde","interests":["saude"]}
+    ]'::jsonb, 2
+  ),
+  (
+    'dddddddd-dddd-dddd-dddd-dddddddddd03',
+    '11111111-1111-1111-1111-111111111111', 'professor', 'pf_foco',
+    'Que tipo de visita combina mais com você?',
+    'multi_choice',
+    '[
+      {"value":"tecnico","label":"Técnica, dentro do laboratório","focus":"tecnico","traits":{"aprendizagem_pratica":0.2}},
+      {"value":"academico","label":"Acadêmica, grade e pesquisa","focus":"academico","traits":{"aprendizagem_teorica":0.2}},
+      {"value":"profissional","label":"Profissional, mercado e estágio","focus":"profissional"},
+      {"value":"institucional","label":"Institucional, a vida do campus","focus":"institucional"}
+    ]'::jsonb, 3
+  ),
+  (
+    'dddddddd-dddd-dddd-dddd-dddddddddd04',
+    '11111111-1111-1111-1111-111111111111', 'professor', 'pf_tecnico',
+    'Quão confortável você fica entrando em detalhe técnico com um visitante?',
+    'scale',
+    '[
+      {"value":"1","label":"Prefiro ficar no panorama","traits":{"perfil_tecnico":0.0}},
+      {"value":"2","label":"Consigo o básico","traits":{"perfil_tecnico":0.1}},
+      {"value":"3","label":"Confortável","traits":{"perfil_tecnico":0.2}},
+      {"value":"4","label":"Muito confortável","traits":{"perfil_tecnico":0.3}},
+      {"value":"5","label":"É o meu forte","traits":{"perfil_tecnico":0.4}}
+    ]'::jsonb, 4
+  )
+on conflict (id) do update set
+  prompt = excluded.prompt,
+  options = excluded.options,
+  is_active = true;
 
 insert into public.professor_requirement_rules (tenant_id, course_id, focus, requirement, priority)
 select * from (values

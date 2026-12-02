@@ -58,6 +58,31 @@ describe('match scoring', () => {
     expect(buildJustification(a.score, a)).toContain('%');
   });
 
+  it('aproxima quem aprende na prática de um perfil prático', () => {
+    const practicalCandidate: CandidateMatchProfile = {
+      ...candidate,
+      behavioralProfile: { aprendizagem_pratica: 0.9, aprendizagem_teorica: 0.1 },
+    };
+    const styleWeights: MatchWeight[] = [
+      ...weights,
+      { criterion: 'learning_style', weight: 30, kind: 'complementary' },
+    ];
+    const practical = scorePromoter(practicalCandidate, {
+      ...automotivePromoter,
+      behavioralTraits: { aprendizagem_pratica: 0.95, aprendizagem_teorica: 0.1 },
+    }, styleWeights);
+    const theoretical = scorePromoter(practicalCandidate, {
+      ...automotivePromoter,
+      id: 'p-teoria',
+      behavioralTraits: { aprendizagem_pratica: 0.1, aprendizagem_teorica: 0.9 },
+    }, styleWeights);
+
+    expect(practical.eligible).toBe(true);
+    expect(practical.score).toBeGreaterThan(theoretical.score);
+    expect(practical.breakdown.learning_style?.raw).toBeGreaterThan(theoretical.breakdown.learning_style?.raw ?? 0);
+    expect(buildJustification(practical.score, practical)).toContain('estilo de aprendizagem alinhado');
+  });
+
   it('marca inelegível sem disponibilidade', () => {
     const result = scorePromoter(candidate, { ...automotivePromoter, hasAvailability: false }, weights);
     expect(result.eligible).toBe(false);

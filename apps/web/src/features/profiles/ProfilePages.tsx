@@ -11,23 +11,37 @@ import { queryKeys } from '@/lib/query-keys';
 
 import { PersonalDataCard } from './PersonalDataCard';
 
-/** Checklist de aptidão do promotor (travas da Sprint 1 / E5). */
+/** Checklist de aptidão. Promotor exige foto e idade; professor, o questionário de perfil. */
 export function EligibilityChecklist() {
   const { me } = useAuth();
   const onboarding = me?.onboarding;
   if (!onboarding) return null;
 
-  const items: Array<{ key: string; ok: boolean }> = [
-    { key: 'birth_date', ok: !onboarding.missing.includes('birth_date') && !onboarding.missing.includes('underage') },
-    { key: 'avatar', ok: !onboarding.missing.includes('avatar') },
-    {
-      key: 'onboarding',
-      ok:
-        !onboarding.missing.includes('onboarding') &&
-        !onboarding.missing.includes('behavioral_test') &&
-        !onboarding.missing.includes('behavioral_test_expired'),
-    },
-  ];
+  const isProfessor = me?.profile.role === 'professor';
+  const items: Array<{ key: string; ok: boolean; label: string }> = isProfessor
+    ? [
+        {
+          key: 'onboarding',
+          ok: !onboarding.missing.includes('onboarding'),
+          label: 'Questionário de perfil concluído',
+        },
+      ]
+    : [
+        {
+          key: 'birth_date',
+          ok: !onboarding.missing.includes('birth_date') && !onboarding.missing.includes('underage'),
+          label: 'Data de nascimento informada (18+)',
+        },
+        { key: 'avatar', ok: !onboarding.missing.includes('avatar'), label: 'Foto de perfil enviada' },
+        {
+          key: 'onboarding',
+          ok:
+            !onboarding.missing.includes('onboarding') &&
+            !onboarding.missing.includes('behavioral_test') &&
+            !onboarding.missing.includes('behavioral_test_expired'),
+          label: 'Questionário de onboarding concluído',
+        },
+      ];
 
   return (
     <Card className="space-y-3">
@@ -47,9 +61,7 @@ export function EligibilityChecklist() {
             <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${item.ok ? 'bg-success-100 text-success-700' : 'bg-warm-100 text-warm-700'}`} aria-hidden="true">
               {item.ok ? '✓' : '•'}
             </span>
-            <span className={item.ok ? 'text-ink-muted' : 'text-ink'}>
-              {item.key === 'birth_date' ? 'Data de nascimento informada (18+)' : item.key === 'avatar' ? 'Foto de perfil enviada' : 'Questionário de onboarding concluído'}
-            </span>
+            <span className={item.ok ? 'text-ink-muted' : 'text-ink'}>{item.label}</span>
           </li>
         ))}
       </ul>
@@ -201,8 +213,9 @@ export function ProfessorProfilePage() {
 
   return (
     <div className="stagger space-y-4">
-      <PageHeader title="Meu perfil de professor" description="Quando e como você pode participar das visitas." />
+      <PageHeader title="Meu perfil de professor" description="O questionário de perfil define com quais visitantes você combina." />
       <PersonalDataCard />
+      <EligibilityChecklist />
       <Card className="space-y-3">
         <div>
           <Label>Área</Label>

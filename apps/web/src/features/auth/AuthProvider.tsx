@@ -30,7 +30,7 @@ export type AuthMe = {
   } | null;
   campuses: Array<{ id: string; name: string; slug: string }>;
   courseIds: string[];
-  /** Presente só para promotores: estado das travas (18+, foto, onboarding, teste válido). */
+  /** Promotor: travas de aptidão. Professor: questionário de perfil do match. */
   onboarding: {
     completed: boolean;
     missing: string[];
@@ -142,7 +142,7 @@ export function RequireRole({ roles, children }: { roles: UserRole[]; children: 
 }
 
 /**
- * Promotor sem onboarding completo (ou com teste vencido) é levado para /app/onboarding.
+ * Promotor ou professor sem questionário concluído é levado para /app/onboarding.
  * Outros papéis passam direto.
  */
 export function RequirePromoterOnboarding({ children }: { children: ReactNode }) {
@@ -156,8 +156,8 @@ export function RequirePromoterOnboarding({ children }: { children: ReactNode })
     );
   }
   if (!me) return <Navigate to="/login" replace />;
-  const isPromoter = me.profile.role === 'promotor';
-  const needsOnboarding = isPromoter && me.onboarding && !me.onboarding.completed;
+  const needsOnboarding =
+    (me.profile.role === 'promotor' || me.profile.role === 'professor') && me.onboarding && !me.onboarding.completed;
   if (needsOnboarding && !location.pathname.startsWith('/app/onboarding')) {
     return <Navigate to="/app/onboarding" replace state={{ from: location.pathname }} />;
   }

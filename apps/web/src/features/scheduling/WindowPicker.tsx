@@ -27,7 +27,7 @@ type VisitWindow = {
   capacity: number;
   bookedCount: number;
   promoter: Person;
-  professor: Person | null;
+  professor: { available: true } | null;
 };
 
 type WindowsResponse = {
@@ -261,7 +261,9 @@ export function WindowPicker({ candidateId, portalToken, onScheduled }: Props) {
               <p className="text-sm text-ink">
                 Professor:{' '}
                 <span className="font-medium">
-                  {selectedWindow.professor?.name ?? 'não haverá professor neste horário'}
+                  {selectedWindow.professor?.available
+                    ? 'um professor compatível com o seu perfil será escolhido neste horário'
+                    : 'não haverá professor neste horário'}
                 </span>
               </p>
             </Card>

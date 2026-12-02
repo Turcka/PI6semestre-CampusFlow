@@ -11,6 +11,7 @@ export const putWeightsSchema = z.object({
       kind: z.enum(['mandatory', 'complementary', 'tiebreaker']).default('complementary'),
       minScore: z.number().min(0).max(1).nullable().optional(),
       isActive: z.boolean().default(true),
+      audience: z.enum(['promotor', 'professor']).default('promotor'),
     }),
   ),
 });

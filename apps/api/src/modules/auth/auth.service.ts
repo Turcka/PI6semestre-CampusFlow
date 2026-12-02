@@ -36,6 +36,25 @@ export async function getPromoterOnboarding(profileId: string): Promise<Onboardi
   };
 }
 
+/** Professor só entra no match automático depois do questionário de perfil. */
+export async function getProfessorOnboarding(profileId: string): Promise<OnboardingState> {
+  const admin = getAdminClient();
+  const { data: professor } = await admin
+    .from('professor_profiles')
+    .select('onboarding_completed_at, onboarding_session_id')
+    .eq('profile_id', profileId)
+    .maybeSingle();
+
+  const completed = Boolean(professor?.onboarding_completed_at);
+  return {
+    completed,
+    missing: completed ? [] : ['onboarding'],
+    completedAt: professor?.onboarding_completed_at ?? null,
+    testExpiresAt: null,
+    sessionId: professor?.onboarding_session_id ?? null,
+  };
+}
+
 export async function getMe(req: Request) {
   if (!req.user || !req.supabase) throw AppError.unauthorized();
 
@@ -55,7 +74,11 @@ export async function getMe(req: Request) {
     req.user.role === 'admin'
       ? Promise.resolve({ data: [] })
       : req.supabase.from(courseTable).select('course_id, courses(id, name, campus_id)').eq(idColumn, req.user.id),
-    req.user.role === 'promotor' ? getPromoterOnboarding(req.user.id) : Promise.resolve(null),
+    req.user.role === 'promotor'
+      ? getPromoterOnboarding(req.user.id)
+      : req.user.role === 'professor'
+        ? getProfessorOnboarding(req.user.id)
+        : Promise.resolve(null),
   ]);
   const courses = coursesResult.data ?? [];
 

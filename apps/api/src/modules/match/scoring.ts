@@ -74,18 +74,30 @@ export function interestOverlap(candidate: CandidateMatchProfile, promoter: Prom
 }
 
 export function behavioralSimilarity(candidate: CandidateMatchProfile, promoter: PromoterMatchProfile): number {
-  const keys = new Set([
-    ...Object.keys(candidate.behavioralProfile ?? {}),
-    ...Object.keys(promoter.behavioralTraits ?? {}),
-  ]);
-  if (!keys.size) return 0.5;
+  const left = candidate.behavioralProfile ?? {};
+  const right = promoter.behavioralTraits ?? {};
+  const keys = Object.keys(left).filter((key) => Object.prototype.hasOwnProperty.call(right, key));
+  if (!keys.length) return 0.5;
   let sum = 0;
   for (const key of keys) {
-    const a = candidate.behavioralProfile[key] ?? 0;
-    const b = promoter.behavioralTraits[key] ?? 0;
-    sum += 1 - Math.abs(a - b);
+    sum += 1 - Math.abs((left[key] ?? 0) - (right[key] ?? 0));
   }
-  return clamp01(sum / keys.size);
+  return clamp01(sum / keys.length);
+}
+
+const LEARNING_KEYS = ['aprendizagem_pratica', 'aprendizagem_teorica'] as const;
+
+/** 1 menos a distância nos eixos que os dois lados responderam. Visitante sem resposta fica neutro. */
+export function learningStyle(candidate: CandidateMatchProfile, promoter: PromoterMatchProfile): number {
+  const answered = LEARNING_KEYS.filter((key) => candidate.behavioralProfile?.[key] != null);
+  if (!answered.length) return 0.5;
+  const shared = answered.filter((key) => promoter.behavioralTraits?.[key] != null);
+  if (!shared.length) return 0.5;
+  let sum = 0;
+  for (const key of shared) {
+    sum += 1 - Math.abs(candidate.behavioralProfile[key]! - promoter.behavioralTraits[key]!);
+  }
+  return clamp01(sum / shared.length);
 }
 
 export function focusAlignment(candidate: CandidateMatchProfile, promoter: PromoterMatchProfile): number {
@@ -116,6 +128,7 @@ const scorers: Record<MatchCriterion, (c: CandidateMatchProfile, p: PromoterMatc
   service_experience: (_c, p) => serviceExperience(p),
   workload_balance: (_c, p) => workloadBalance(p),
   rating: (_c, p) => ratingScore(p),
+  learning_style: learningStyle,
 };
 
 export function scorePromoter(

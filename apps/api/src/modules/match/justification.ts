@@ -12,6 +12,8 @@ export function buildJustification(score: number, result: Pick<ScoreResult, 'bre
   }
   const focus = result.breakdown.focus_alignment?.raw ?? 0;
   if (focus >= 0.8) parts.push('foco alinhado');
+  const learning = result.breakdown.learning_style?.raw ?? 0;
+  if (learning >= 0.75) parts.push('estilo de aprendizagem alinhado');
 
   const pct = Math.round(score * 100);
   return `${pct}% - ${parts.length ? parts.join(', ') : 'compatibilidade geral'}`;

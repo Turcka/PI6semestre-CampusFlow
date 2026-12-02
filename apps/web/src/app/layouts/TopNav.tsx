@@ -18,6 +18,7 @@ export const NAV: NavItem[] = [
   { to: '/app/solicitacoes', label: 'Solicitações', roles: ['professor'] },
   { to: '/app/minhas-visitas', label: 'Minhas visitas', roles: ['promotor', 'professor'] },
   { to: '/app/disponibilidade', label: 'Disponibilidade', roles: ['promotor', 'professor'] },
+  { to: '/app/onboarding', label: 'Questionário', roles: ['professor'] },
   { to: '/app/meu-perfil', label: 'Meu perfil', roles: ['promotor', 'professor'] },
 ];
 

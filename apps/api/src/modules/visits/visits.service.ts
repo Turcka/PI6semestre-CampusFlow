@@ -119,7 +119,7 @@ export async function getVisit(req: Request, visitId: string) {
   if (data.match_run_id) {
     const { data: matchRun } = await supabase
       .from('match_runs')
-      .select('id, status, match_results(promoter_id, score, justification, is_selected, rank)')
+      .select('id, status, match_results(promoter_id, score, justification, is_selected, rank), professor_match_results(professor_id, score, justification, is_selected, rank)')
       .eq('id', data.match_run_id)
       .maybeSingle();
     return { ...data, match_runs: matchRun };

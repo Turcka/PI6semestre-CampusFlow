@@ -134,6 +134,7 @@ export function SettingsPage() {
   const [birthDate, setBirthDate] = useState('');
   const [courseIds, setCourseIds] = useState<string[]>([]);
   const [userError, setUserError] = useState<string | null>(null);
+  const [userNotice, setUserNotice] = useState<string | null>(null);
 
   const [moderation, setModeration] = useState<ModerationAction | null>(null);
   const [moderationError, setModerationError] = useState<string | null>(null);
@@ -234,6 +235,11 @@ export function SettingsPage() {
         }),
       }),
     onSuccess: async () => {
+      setUserNotice(
+        role === 'professor'
+          ? `${fullName.trim()} foi criado. No primeiro acesso, o professor responde o questionário de perfil do match.`
+          : `${fullName.trim()} foi criado.`,
+      );
       setFullName('');
       setEmail('');
       setPassword('CampusFlow123!');
@@ -244,6 +250,7 @@ export function SettingsPage() {
       await invalidateUsers();
     },
     onError: (err) => {
+      setUserNotice(null);
       setUserError(err instanceof ApiError ? err.message : 'Falha ao criar usuário.');
     },
   });
@@ -254,6 +261,15 @@ export function SettingsPage() {
 
   const promoterUnderage = role === 'promotor' && birthDate ? !isAdult(birthDate) : false;
   const promoterMissingBirth = role === 'promotor' && !birthDate;
+  const passwordTooShort = password.length < 8;
+
+  // mesmas regras do createUserSchema; o botão só libera quando a lista está vazia
+  const createBlockers: string[] = [];
+  if (fullName.trim().length < 3) createBlockers.push('nome com ao menos 3 letras');
+  if (!/^\S+@\S+\.\S+$/.test(email.trim())) createBlockers.push('e-mail válido');
+  if (passwordTooShort) createBlockers.push('senha com ao menos 8 caracteres');
+  if (promoterMissingBirth) createBlockers.push('data de nascimento do promotor');
+  if (promoterUnderage) createBlockers.push('promotor com 18 anos ou mais');
 
   return (
     <div className="space-y-6">
@@ -382,6 +398,11 @@ export function SettingsPage() {
           <div>
             <Label>Senha</Label>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            {passwordTooShort ? (
+              <FieldError>A senha precisa ter ao menos 8 caracteres.</FieldError>
+            ) : (
+              <p className="mt-1 text-xs text-ink-muted">Mínimo de 8 caracteres.</p>
+            )}
           </div>
           <div>
             <Label>Papel</Label>
@@ -425,15 +446,18 @@ export function SettingsPage() {
         ) : null}
 
         <FieldError>{userError}</FieldError>
+        {userNotice ? <p className="text-sm text-success-700">{userNotice}</p> : null}
         <Button
-          disabled={!fullName || !email || password.length < 8 || createUser.isPending || promoterUnderage || promoterMissingBirth}
+          disabled={createBlockers.length > 0 || createUser.isPending}
           onClick={() => {
             setUserError(null);
+            setUserNotice(null);
             createUser.mutate();
           }}
         >
           {createUser.isPending ? 'Criando…' : 'Criar usuário'}
         </Button>
+        {createBlockers.length ? <p className="text-xs text-ink-muted">Para criar, falta: {createBlockers.join('; ')}.</p> : null}
       </Card>
 
       <AssistantSettingsCard />

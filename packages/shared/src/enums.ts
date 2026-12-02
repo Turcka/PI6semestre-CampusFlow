@@ -120,5 +120,6 @@ export const MATCH_CRITERIA = [
   'service_experience',
   'workload_balance',
   'rating',
+  'learning_style',
 ] as const;
 export type MatchCriterion = (typeof MATCH_CRITERIA)[number];

@@ -211,18 +211,28 @@ export async function listPublicWindows(query: PublicWindows) {
     eligibleProfessors = new Set((links ?? []).map((link) => link.professor_id));
   }
 
-  const { data: professorProfiles } = professorIds.length
-    ? await admin.from('profiles').select('id, full_name').in('id', professorIds)
-    : { data: [] as Array<{ id: string; full_name: string }> };
-  const professorName = new Map((professorProfiles ?? []).map((profile) => [profile.id, profile.full_name]));
+  if (eligibleProfessors.size) {
+    const { data: readyProfiles, error: readyError } = await admin
+      .from('professor_profiles')
+      .select('profile_id, onboarding_completed_at, accepts_visits, accepts_auto_match')
+      .in('profile_id', [...eligibleProfessors]);
+    if (readyError) throw AppError.badRequest(readyError.message);
+    eligibleProfessors = new Set(
+      (readyProfiles ?? [])
+        .filter(
+          (profile) =>
+            profile.onboarding_completed_at &&
+            profile.accepts_visits !== false &&
+            profile.accepts_auto_match !== false,
+        )
+        .map((profile) => profile.profile_id),
+    );
+  }
 
-  const professorFor = (startsAt: string, endsAt: string) => {
-    const match = professorSlots.find(
+  const professorAvailable = (startsAt: string, endsAt: string) =>
+    professorSlots.some(
       (slot) => slot.starts_at === startsAt && slot.ends_at === endsAt && eligibleProfessors.has(slot.owner_id),
     );
-    if (!match) return null;
-    return { id: match.owner_id, name: professorName.get(match.owner_id) ?? 'Professor' };
-  };
 
   const byDay = new Map<string, typeof bookableSlots>();
   for (const slot of bookableSlots) {
@@ -251,7 +261,7 @@ export async function listPublicWindows(query: PublicWindows) {
             name: ownerName.get(window.owner_id) ?? 'Promotor',
             avatarUrl: ownerAvatar.get(window.owner_id) ?? null,
           },
-          professor: professorFor(window.starts_at, window.ends_at),
+          professor: professorAvailable(window.starts_at, window.ends_at) ? { available: true as const } : null,
         })),
       })),
   };
