@@ -9,7 +9,7 @@ import type { ProfileQuestion } from './profile-builder.js';
  * também pelo secretário virtual (`assistant/`) sem import circular.
  */
 
-export type SessionAudience = 'candidato' | 'promotor';
+export type SessionAudience = 'candidato' | 'promotor' | 'professor';
 export type SessionRow = {
   id: string;
   tenant_id: string;

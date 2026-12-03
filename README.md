@@ -88,7 +88,7 @@ Scripts úteis:
 | `npm run seed:users` | Cria admin / promotor / professor de demo |
 | `npm run dev:full` | API + frontend + worker de filas |
 
-Contas de demo (após `npm run seed:users`): `admin@campusflow.local`, `promotor@campusflow.local`, `professor@campusflow.local` — senha `CampusFlow123!`.
+Contas de demo (após `npm run seed:users`, senha `CampusFlow123!`): `admin@campusflow.local`, `promotor@campusflow.local`, `professor@campusflow.local`. Perfis contrastantes para testar o match: `promotor.pratica@campusflow.local` e `prof.pratica@campusflow.local` (prática e laboratórios), `promotor.academico@campusflow.local` e `prof.teoria@campusflow.local` (teoria e pesquisa), `promotor.carreira@campusflow.local` e `prof.carreira@campusflow.local` (mercado e empregabilidade).
 
 Em desenvolvimento, o cadastro de candidato aceita qualquer CPF com 11 dígitos (sem validar dígitos verificadores). Em produção a validação completa volta; use `RELAX_CPF_VALIDATION=true` / `VITE_RELAX_CPF_VALIDATION=true` só se precisar forçar o modo teste.
 

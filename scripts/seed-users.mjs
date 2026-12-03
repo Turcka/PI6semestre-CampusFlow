@@ -6,10 +6,16 @@
  * Uso (na raiz):
  *   npm run seed:users
  *
- * Credenciais padrão:
- *   admin@campusflow.local     / CampusFlow123!
- *   promotor@campusflow.local  / CampusFlow123!
- *   professor@campusflow.local / CampusFlow123!
+ * Credenciais padrão (senha CampusFlow123!):
+ *   admin@campusflow.local
+ *   promotor@campusflow.local          perfil equilibrado
+ *   professor@campusflow.local         perfil equilibrado (substituto)
+ *   promotor.pratica@campusflow.local  prática, laboratórios, Engenharia de Computação
+ *   prof.pratica@campusflow.local
+ *   promotor.academico@campusflow.local teoria, pesquisa, foco acadêmico
+ *   prof.teoria@campusflow.local
+ *   promotor.carreira@campusflow.local  mercado e empregabilidade
+ *   prof.carreira@campusflow.local
  */
 import { createClient } from '@supabase/supabase-js';
 import { config } from 'dotenv';
@@ -29,9 +35,14 @@ const CAMPUS_ID = '22222222-2222-2222-2222-222222222222';
 const COURSE_EC = '33333333-3333-3333-3333-333333333302';
 const COURSE_EQ = '33333333-3333-3333-3333-333333333301';
 const PASSWORD = 'CampusFlow123!';
+const COURSE_ADM = '33333333-3333-3333-3333-333333333304';
+
+function avatarFor(name) {
+  return `https://api.dicebear.com/9.x/initials/png?seed=${encodeURIComponent(name)}&size=256`;
+}
 
 /** Foto placeholder determinística (sem upload) para o promotor demo ficar "apto". */
-const PLACEHOLDER_AVATAR = 'https://api.dicebear.com/9.x/initials/png?seed=Promotor%20Demo&size=256';
+const PLACEHOLDER_AVATAR = avatarFor('Promotor Demo');
 
 const USERS = [
   { email: 'admin@campusflow.local', fullName: 'Admin CampusFlow', role: 'admin', birthDate: '1990-01-15' },
@@ -41,9 +52,128 @@ const USERS = [
     role: 'promotor',
     birthDate: '1998-05-10',
     avatarUrl: PLACEHOLDER_AVATAR,
-    courseIds: [COURSE_EC, COURSE_EQ],
+    traits: { perfil_tecnico: 0.55, comunicacao: 0.6, aprendizagem_pratica: 0.5, aprendizagem_teorica: 0.5 },
+    preferredFocus: ['tecnico', 'academico', 'profissional', 'institucional'],
+    interests: [
+      { slug: 'tecnologia', level: 3 },
+      { slug: 'pesquisa', level: 3 },
+      { slug: 'empreendedorismo', level: 3 },
+    ],
+    maxVisitsPerDay: 1,
+    familiarity: 4,
   },
-  { email: 'professor@campusflow.local', fullName: 'Professor Demo', role: 'professor', birthDate: '1980-03-22', courseIds: [COURSE_EC] },
+  {
+    email: 'professor@campusflow.local',
+    fullName: 'Professor Demo',
+    role: 'professor',
+    birthDate: '1980-03-22',
+    area: 'Engenharia de Computação',
+    topics: ['algoritmos', 'sistemas', 'laboratórios'],
+    isSubstitute: true,
+    traits: { perfil_tecnico: 0.55, comunicacao: 0.5, aprendizagem_pratica: 0.5, aprendizagem_teorica: 0.5 },
+    preferredFocus: ['tecnico', 'academico', 'profissional', 'institucional'],
+    interests: [
+      { slug: 'tecnologia', level: 3 },
+      { slug: 'pesquisa', level: 3 },
+      { slug: 'laboratorios', level: 3 },
+    ],
+  },
+  {
+    email: 'promotor.pratica@campusflow.local',
+    fullName: 'Marina Prática',
+    role: 'promotor',
+    birthDate: '1999-02-14',
+    avatarUrl: avatarFor('Marina Prática'),
+    courseIds: [COURSE_EC],
+    familiarity: 5,
+    traits: { aprendizagem_pratica: 0.92, aprendizagem_teorica: 0.12, perfil_tecnico: 0.8, comunicacao: 0.45 },
+    preferredFocus: ['tecnico'],
+    interests: [
+      { slug: 'laboratorios', level: 5 },
+      { slug: 'tecnologia', level: 5 },
+    ],
+    maxVisitsPerDay: 4,
+    experienceLevel: 4,
+  },
+  {
+    email: 'prof.pratica@campusflow.local',
+    fullName: 'Helena Prática',
+    role: 'professor',
+    birthDate: '1982-04-12',
+    courseIds: [COURSE_EC],
+    primaryCourseId: COURSE_EC,
+    area: 'Laboratórios de computação',
+    topics: ['robótica', 'laboratórios', 'projetos'],
+    isSubstitute: false,
+    traits: { aprendizagem_pratica: 0.95, aprendizagem_teorica: 0.1, perfil_tecnico: 0.85 },
+    preferredFocus: ['tecnico'],
+    interests: [
+      { slug: 'laboratorios', level: 5 },
+      { slug: 'tecnologia', level: 5 },
+    ],
+  },
+  {
+    email: 'promotor.academico@campusflow.local',
+    fullName: 'Caio Acadêmico',
+    role: 'promotor',
+    birthDate: '1996-11-03',
+    avatarUrl: avatarFor('Caio Acadêmico'),
+    courseIds: [COURSE_EC, COURSE_EQ],
+    familiarity: 4,
+    traits: { aprendizagem_pratica: 0.12, aprendizagem_teorica: 0.9, perfil_tecnico: 0.4, comunicacao: 0.55 },
+    preferredFocus: ['academico'],
+    interests: [
+      { slug: 'pesquisa', level: 5 },
+      { slug: 'tecnologia', level: 3 },
+    ],
+    maxVisitsPerDay: 4,
+    experienceLevel: 5,
+  },
+  {
+    email: 'prof.teoria@campusflow.local',
+    fullName: 'Lívia Teoria',
+    role: 'professor',
+    birthDate: '1978-09-30',
+    courseIds: [COURSE_EC, COURSE_EQ],
+    primaryCourseId: COURSE_EQ,
+    area: 'Pesquisa e fundamentos',
+    topics: ['pesquisa', 'fundamentos', 'metodologia'],
+    isSubstitute: false,
+    traits: { aprendizagem_pratica: 0.1, aprendizagem_teorica: 0.92, perfil_tecnico: 0.45 },
+    preferredFocus: ['academico'],
+    interests: [
+      { slug: 'pesquisa', level: 5 },
+      { slug: 'tecnologia', level: 2 },
+    ],
+  },
+  {
+    email: 'promotor.carreira@campusflow.local',
+    fullName: 'Bruno Carreira',
+    role: 'promotor',
+    birthDate: '1994-07-21',
+    avatarUrl: avatarFor('Bruno Carreira'),
+    courseIds: [COURSE_EC, COURSE_ADM],
+    familiarity: 4,
+    traits: { aprendizagem_pratica: 0.35, aprendizagem_teorica: 0.35, comunicacao: 0.85 },
+    preferredFocus: ['profissional'],
+    interests: [{ slug: 'empreendedorismo', level: 5 }],
+    maxVisitsPerDay: 4,
+    experienceLevel: 4,
+  },
+  {
+    email: 'prof.carreira@campusflow.local',
+    fullName: 'Renata Carreira',
+    role: 'professor',
+    birthDate: '1985-01-08',
+    courseIds: [COURSE_EC, COURSE_ADM],
+    primaryCourseId: COURSE_EC,
+    area: 'Carreira e mercado',
+    topics: ['estágio', 'empregabilidade', 'mercado'],
+    isSubstitute: false,
+    traits: { aprendizagem_pratica: 0.4, aprendizagem_teorica: 0.35, comunicacao: 0.8 },
+    preferredFocus: ['profissional'],
+    interests: [{ slug: 'empreendedorismo', level: 5 }],
+  },
 ];
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
@@ -118,23 +248,23 @@ async function ensureUser(spec) {
 
     await admin.from('promoter_profiles').upsert({
       profile_id: user.id,
-      bio: 'Promotor de demonstração — atende todos os cursos do campus.',
-      preferred_focus: ['tecnico', 'academico', 'profissional', 'institucional'],
-      traits: { perfil_tecnico: 0.7, comunicacao: 0.6 },
-      experience_level: 4,
-      max_visits_per_day: 1,
+      bio: spec.bio ?? 'Promotor de demonstração.',
+      preferred_focus: spec.preferredFocus ?? ['tecnico', 'academico', 'profissional', 'institucional'],
+      traits: spec.traits ?? { perfil_tecnico: 0.7, comunicacao: 0.6 },
+      experience_level: spec.experienceLevel ?? 4,
+      max_visits_per_day: spec.maxVisitsPerDay ?? 1,
       accepts_auto_match: true,
       onboarding_completed_at: now.toISOString(),
       behavioral_test_completed_at: now.toISOString(),
       behavioral_test_expires_at: testExpires.toISOString(),
     });
 
-    const { data: courses, error: coursesError } = await admin
-      .from('courses')
-      .select('id')
-      .eq('tenant_id', TENANT_ID);
-    if (coursesError) throw coursesError;
-    const courseIds = (courses ?? []).map((course) => course.id);
+    let courseIds = spec.courseIds;
+    if (!courseIds?.length) {
+      const { data: courses, error: coursesError } = await admin.from('courses').select('id').eq('tenant_id', TENANT_ID);
+      if (coursesError) throw coursesError;
+      courseIds = (courses ?? []).map((course) => course.id);
+    }
 
     await admin.from('promoter_courses').delete().eq('promoter_id', user.id);
     if (courseIds.length) {
@@ -142,22 +272,31 @@ async function ensureUser(spec) {
         courseIds.map((courseId) => ({
           promoter_id: user.id,
           course_id: courseId,
-          familiarity: 5,
+          familiarity: spec.familiarity ?? 5,
         })),
       );
       if (courseError) throw courseError;
     }
 
-    // Interesses alinhados ao seed (tecnologia, carros, laboratorios) se existirem
+    const interestSpecs = spec.interests ?? [
+      { slug: 'tecnologia', level: 5 },
+      { slug: 'carros', level: 5 },
+      { slug: 'laboratorios', level: 5 },
+    ];
     const { data: categories } = await admin
       .from('interest_categories')
       .select('id, slug')
       .eq('tenant_id', TENANT_ID)
-      .in('slug', ['tecnologia', 'carros', 'laboratorios']);
+      .in('slug', interestSpecs.map((item) => item.slug));
     if (categories?.length) {
+      const levelBySlug = new Map(interestSpecs.map((item) => [item.slug, item.level]));
       await admin.from('promoter_interests').delete().eq('promoter_id', user.id);
       await admin.from('promoter_interests').insert(
-        categories.map((c) => ({ promoter_id: user.id, category_id: c.id, level: 5 })),
+        categories.map((category) => ({
+          promoter_id: user.id,
+          category_id: category.id,
+          level: levelBySlug.get(category.slug) ?? 3,
+        })),
       );
     }
 
@@ -205,24 +344,54 @@ async function ensureUser(spec) {
   if (spec.role === 'professor') {
     const { error } = await admin.from('professor_profiles').upsert({
       profile_id: user.id,
-      area: 'Engenharia de Computação',
-      topics: ['algoritmos', 'sistemas', 'laboratórios'],
+      area: spec.area ?? 'Engenharia de Computação',
+      topics: spec.topics ?? ['algoritmos', 'sistemas', 'laboratórios'],
       accepts_visits: true,
-      is_substitute: true,
+      accepts_auto_match: true,
+      is_substitute: spec.isSubstitute ?? false,
+      traits: spec.traits ?? { aprendizagem_pratica: 0.5, aprendizagem_teorica: 0.5, perfil_tecnico: 0.5 },
+      preferred_focus: spec.preferredFocus ?? ['tecnico', 'academico'],
+      onboarding_completed_at: new Date().toISOString(),
     });
     if (error) throw error;
+
+    let courseIds = spec.courseIds;
+    if (!courseIds?.length) {
+      const { data: courses, error: coursesError } = await admin.from('courses').select('id').eq('tenant_id', TENANT_ID);
+      if (coursesError) throw coursesError;
+      courseIds = (courses ?? []).map((course) => course.id);
+    }
     await admin.from('professor_courses').delete().eq('professor_id', user.id);
-    const { data: courses, error: coursesError } = await admin
-      .from('courses')
-      .select('id')
-      .eq('tenant_id', TENANT_ID);
-    if (coursesError) throw coursesError;
-    const courseIds = (courses ?? []).map((course) => course.id);
     if (courseIds.length) {
       const { error: courseError } = await admin.from('professor_courses').insert(
-        courseIds.map((courseId) => ({ professor_id: user.id, course_id: courseId, is_primary: true })),
+        courseIds.map((courseId) => ({
+          professor_id: user.id,
+          course_id: courseId,
+          is_primary: spec.primaryCourseId ? courseId === spec.primaryCourseId : true,
+        })),
       );
       if (courseError) throw courseError;
+    }
+
+    const interestSpecs = spec.interests ?? [];
+    if (interestSpecs.length) {
+      const { data: categories } = await admin
+        .from('interest_categories')
+        .select('id, slug')
+        .eq('tenant_id', TENANT_ID)
+        .in('slug', interestSpecs.map((item) => item.slug));
+      if (categories?.length) {
+        const levelBySlug = new Map(interestSpecs.map((item) => [item.slug, item.level]));
+        await admin.from('professor_interests').delete().eq('professor_id', user.id);
+        const { error: interestError } = await admin.from('professor_interests').insert(
+          categories.map((category) => ({
+            professor_id: user.id,
+            category_id: category.id,
+            level: levelBySlug.get(category.slug) ?? 3,
+          })),
+        );
+        if (interestError) throw interestError;
+      }
     }
 
     await admin.from('availability_rules').delete().eq('owner_id', user.id).eq('campus_id', CAMPUS_ID);

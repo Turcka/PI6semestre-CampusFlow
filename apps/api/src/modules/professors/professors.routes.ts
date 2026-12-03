@@ -2,6 +2,7 @@ import { Router } from 'express';
 
 import { requireRole } from '../../middlewares/role.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
+import { answerSchema, sessionIdParamsSchema } from '../chatbot/chatbot.schemas.js';
 import * as professorsController from './professors.controller.js';
 import {
   professorRequirementRuleSchema,
@@ -10,6 +11,34 @@ import {
 } from './professors.schemas.js';
 
 export const professorsRouter = Router();
+const professorOnly = requireRole('professor');
+
+professorsRouter.get('/me/onboarding', professorOnly, professorsController.onboardingStatus);
+professorsRouter.post('/me/onboarding/session', professorOnly, professorsController.onboardingStart);
+professorsRouter.get(
+  '/me/onboarding/session/:id/next',
+  professorOnly,
+  validate({ params: sessionIdParamsSchema }),
+  professorsController.onboardingNext,
+);
+professorsRouter.post(
+  '/me/onboarding/session/:id/answers',
+  professorOnly,
+  validate({ params: sessionIdParamsSchema, body: answerSchema }),
+  professorsController.onboardingAnswer,
+);
+professorsRouter.get(
+  '/me/onboarding/session/:id/review',
+  professorOnly,
+  validate({ params: sessionIdParamsSchema }),
+  professorsController.onboardingReview,
+);
+professorsRouter.post(
+  '/me/onboarding/session/:id/complete',
+  professorOnly,
+  validate({ params: sessionIdParamsSchema }),
+  professorsController.onboardingComplete,
+);
 
 professorsRouter.put(
   '/me/profile',

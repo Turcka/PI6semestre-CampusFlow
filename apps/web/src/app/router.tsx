@@ -73,7 +73,7 @@ const router = createBrowserRouter([
       {
         path: 'onboarding',
         element: (
-          <RequireRole roles={['promotor']}>
+          <RequireRole roles={['promotor', 'professor']}>
             <PromoterOnboardingPage />
           </RequireRole>
         ),
